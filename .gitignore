@@ -5,3 +5,5 @@ src/data/generated/
 i18n-seed.csv
 sheet-*.tsv
 data/temp/
+# Service-account keys belong in ~/.config/division2/, never here.
+*-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].json

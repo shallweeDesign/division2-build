@@ -11,8 +11,12 @@
  * one cell changes them all.
  *
  * One-off, like `export-i18n.ts`: once pasted, the sheet is the source.
+ *
+ * PUSH=1 writes the tabs straight into the sheet instead of leaving TSV files
+ * to paste (see `google-sheets.ts` for the sign-in).
  */
 import { writeFileSync } from 'node:fs';
+import { replaceTab } from './google-sheets.ts';
 import { ITEM_ZH, SET_ZH, SLOT_ZH } from '../src/i18n/names.ts';
 import { TALENT_TEXT_ZH, talentZh } from '../src/i18n/talents.ts';
 import { SKILL_ZH } from '../src/i18n/skills.ts';
@@ -22,6 +26,11 @@ import type { GameData, GearItem, Weapon } from '../src/model/types.ts';
 import raw from '../src/data/generated/game-data.json' with { type: 'json' };
 
 const data = raw as unknown as GameData;
+/** 分頁名 / The sheet tab each file belongs in. */
+const TAB_TITLE: Record<string, string> = {
+  'sheet-weapons.tsv': '武器', 'sheet-gear.tsv': '裝備', 'sheet-talents.tsv': '可選天賦', 'sheet-skills.tsv': '技能',
+};
+const pending: [string, string[][]][] = [];
 // NO_SHEET=1 starts from the built-in names alone — for re-seeding a tab after
 // the built-in names improved, when the sheet still holds the old ones.
 if (!process.env.NO_SHEET) await loadOverrides();
@@ -61,7 +70,9 @@ function tab(file: string, header: string[], rows: string[][], keyCol: number, z
   // Tabs and newlines inside a cell would break the paste, and a leading + or -
   // would be read as a formula (#ERROR!); an apostrophe keeps it plain text.
   const clean = (s: string) => s.replace(/[\t\r\n]+/g, ' ').replace(/^[+-]/, "'$&");
-  writeFileSync(file, [header, ...rows].map((r) => r.map(clean).join('\t')).join('\n') + '\n', 'utf8');
+  const cells = [header, ...rows].map((r) => r.map(clean));
+  if (process.env.PUSH) { pending.push([TAB_TITLE[file]!, cells]); return; }
+  writeFileSync(file, cells.map((r) => r.join('\t')).join('\n') + '\n', 'utf8');
   console.log(`✓ ${file} — ${rows.length} rows`);
 }
 
@@ -125,3 +136,8 @@ tab('sheet-skills.tsv',
   ['技能 skill', '技能中文 skill-zh', '變體 variant', '變體中文 variant-zh'],
   data.skills.map((v) => [v.skill, SKILL_ZH[v.skill] ?? '', v.name, SKILL_ZH[v.name] ?? '']),
   0, [1]);
+
+for (const [title, cells] of pending) {
+  await replaceTab(title, cells);
+  console.log(`✓ ${title} — ${cells.length - 1} rows written to the sheet`);
+}
