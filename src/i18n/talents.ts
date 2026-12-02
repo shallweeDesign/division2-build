@@ -165,6 +165,8 @@ const EXOTIC: Record<string, string> = {
   'Liberty or Death': '不自由，毋寧死',
   'Shakedown': '確認並執行',
   "You can look...but you can't touch": '你只能看……但不能碰',
+  'Startling': '驚嚇',   // Vertigo's; the user's screenshot (2026-11-19)
+  'Voracious': '貪婪',   // The Ratel's; the user's screenshot (2026-11-19)
 };
 
 /** 奇特裝備天賦 / Exotic gear talents, matched the same way. */
@@ -184,7 +186,7 @@ const EXOTIC_GEAR: Record<string, string> = {
   'Impervious': '不為所動',
   'Iron Grip': '鐵腕',
   'Kill Confirmed': '已確認擊殺',
-  'One in the Hand... / ...Two in the Bag': '一個在手……／……兩個在包',
+  'One in Hand... / ...Two in the Bag': '一個在手……／……兩個在包',
   'Ostracize': '孤立排擠',
   'Over the top': '超出標準',
   'Pack Instincts': '群體本能',
@@ -290,6 +292,8 @@ const GEAR_SET: Record<string, string> = {
   "Dead Man's Hand": '亡者手牌', 'No Limit': '沒有極限', 'Ace in the Sleeve': '袖中王牌',
   'Aggressive Recon': '激進偵查', 'Specialized Destruction': '特殊破壞力', 'Signature Moves': '招牌動作',
   'Crowd Control': '敵對談判', 'Target Rich Environment': '目標充足環境', 'Critical Measures': '緊急措施',
+  // 2026-11-19 screenshot.
+  'Apex Engine': '巔峰引擎', 'Veer Override': '維爾覆寫', 'Veer Failsafe': '維爾保險',
 };
 
 /**

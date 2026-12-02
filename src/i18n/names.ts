@@ -69,12 +69,14 @@ export const BRAND_ZH: Record<string, string> = {
 };
 
 /**
- * 套裝 / Gear sets, all 28. Ember Engine's name is from the user's in-game
- * screenshot (2026-10-11), the others as before.
+ * 套裝 / Gear sets, all 29. Ember Engine's name is from the user's in-game
+ * screenshot (2026-10-11), Apex Protocol's from another (2026-11-19), the
+ * others as before.
  */
 export const GEAR_SET_ZH: Record<string, string> = {
   'Aces & Eights': 'A & 8',
   Aegis: '庇護',
+  'Apex Protocol': '巔峰協定',
   'Breaking Point': '臨界點',
   Cavalier: '騎士',
   'Concentrated Company': '鎖定專精',
@@ -146,6 +148,7 @@ const EXOTIC_WEAPON_ZH: Record<string, string> = {
   'Pestilence': '鼠疫',
   'Prima Donna': '核心人物',
   'Regulus': '王子左輪手槍',
+  'Ruthless': '冷酷無情',   // the user's screenshot (2026-10-26)
   'Sacrum Imperium': '神聖帝國',
   'Scorpio': '天蠍座',
   'Sheriff': '警長',
@@ -156,9 +159,11 @@ const EXOTIC_WEAPON_ZH: Record<string, string> = {
   'Sweet Dreams': '美夢',
   'Tempest': '子彈風暴',
   'The Bighorn': '大角突擊步槍',
+  'The Ratel': '鼬獾',   // the user's screenshot (2026-11-19)
   'The Chatterbox': '話匣子',
   'The Ravenous': '饑餓之人',
   'Underboss': '二當家',
+  'Vertigo': '眩影',   // the user's screenshot (2026-11-19)
   'Vindicator': '復仇者',
   'Whiplash': '鞭子',
 };

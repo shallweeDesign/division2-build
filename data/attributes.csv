@@ -10,7 +10,7 @@ health-damage-weapon-core,health-damage,0.5%,21%,31.5%,N/A,offensive,0.1%
 dtoc-weapon-core,dtoc,0.5%,12%,18%,N/A,offensive,0.1%
 critical-hit-chance-weapon-core,critical-hit-chance,0.5%,21%,31.5%,N/A,offensive,0.1%
 damage-to-armor-weapon-core,damage-to-armor,0.5%,12%,18%,N/A,offensive,0.1%
-critical-hit-damage-weapon-core,critical-hit-damage,0.5%,17%,26%,N/A,offensive,0.1%
+critical-hit-damage-weapon-core,critical-hit-damage,0.5%,34%,51%,N/A,offensive,0.1%
 headshot-damage-weapon-core,headshot-damage,0.5%,111%,166.5%,N/A,offensive,0.1%
 damage-to-armor-weapon-minor,damage-to-armor,0.5%,6%,9%,weapon-minor|weapon-offensive-minor,offensive,0.1%
 critical-hit-chance-weapon-minor,critical-hit-chance,0.5%,9.5%,14.5%,weapon-minor|weapon-offensive-minor,offensive,0.1%
@@ -69,6 +69,7 @@ melee-damage-claws-out,melee-damage,500%,500%,750%,N/A,offensive,0.1%
 pistol-damage-claws-out,pistol-damage,10%,10%,15%,N/A,offensive,0.1%
 armor-on-kill-deathgrips,armor-on-kill,10%,10%,15%,N/A,defensive,0.1%
 damage-to-armor-contractors-gloves,damage-to-armor,8%,8%,12%,N/A,offensive,0.1%
+damage-to-armor-specters-gloves,damage-to-armor,8%,8%,12%,N/A,offensive,0.1%
 skill-health-motherly-love,skill-health,25%,25%,37.5%,N/A,skill,0.1%
 weapon-handling-eagles-grasp,weapon-handling,15%,15%,22.5%,N/A,offensive,0.1%
 status-effects-firm-handshake,status-effects,16%,16%,24%,N/A,skill,0.1%
@@ -80,3 +81,13 @@ armor-regeneration-emperors-guard,armor-regeneration,1%,1%,1.5%,N/A,defensive,0.
 status-effects-grease,status-effects,16%,16%,24%,N/A,skill,0.1%
 weapon-damage-cloak,weapon-damage,15%,15%,22.5%,N/A,offensive,0.1%
 reduced-threat-cloak,reduced-threat,50%,50%,75%,N/A,defensive,0.1%
+rifle-damage-ruthless,rifle-damage,1.6%,1.6%,N/A,N/A,offensive,0.1%
+critical-hit-damage-ruthless,critical-hit-damage,2%,2%,N/A,N/A,offensive,0.1%
+swap-speed-ruthless,swap-speed,1.3%,1.3%,N/A,N/A,offensive,0.1%
+shotgun-damage-lullaby,shotgun-damage,1.6%,1.6%,N/A,N/A,offensive,0.1%
+dtoc-lullaby,dtoc,2%,2%,N/A,N/A,offensive,0.1%
+health-damage-lullaby,health-damage,1.5%,1.5%,N/A,N/A,offensive,0.1%
+health-thrive,health,50%,50%,75%,N/A,defensive,0.1%
+incoming-repairs-siphon,incoming-repairs,30%,30%,45%,N/A,defensive,0.1%
+health-hearty,health,50%,50%,75%,N/A,defensive,0.1%
+incoming-repairs-magnet,incoming-repairs,30%,30%,45%,N/A,defensive,0.1%

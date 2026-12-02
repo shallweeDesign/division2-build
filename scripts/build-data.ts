@@ -2,8 +2,8 @@
  * CSV → 正規化 JSON / Normalises the div2hub/game-data CSVs into typed GameData.
  *
  * The upstream schema (data/README.md) forbids empty cells and registers every
- * legitimate hole in known_gaps.json with an expiry date. This script enforces
- * that contract: unregistered or expired gaps, unknown slot syntax and dangling
+ * legitimate hole in known_gaps.csv. This script enforces
+ * that contract: unregistered gaps, unknown slot syntax and dangling
  * ids all fail the build rather than producing a quietly wrong calculator.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -64,20 +64,17 @@ function parseValue(raw: string, where: string): Value | null {
 }
 
 // ── known gaps ────────────────────────────────────────────────────────────────
-interface Gap { file: string; name: string; columns: string[] }
+// Upstream moved to known_gaps.csv (file,key,cells,reason,expected). `expected` is a
+// planning date only, so an overdue row is a warning, not a build failure.
 const today = new Date().toISOString().slice(0, 10);
-const gapIndex = new Map<string, string>(); // `${file}|${name}|${column}` → reason
+const gapIndex = new Map<string, string>(); // `${file}|${key}|${column}` → reason
 
-for (const entry of JSON.parse(readFileSync(join(DATA, 'known_gaps.json'), 'utf8')) as
-  { reason: string; expires: string; gaps: Gap[] }[]) {
-  const expired = entry.expires < today;
-  for (const g of entry.gaps) {
-    for (const col of g.columns) {
-      if (expired) fail(`known gap expired ${entry.expires}: ${g.file} "${g.name}" column ${col} — fill it or extend the deadline upstream`);
-      else gapIndex.set(`${g.file}|${g.name}|${col}`, entry.reason);
-    }
+for (const g of read('known_gaps.csv') as Record<'file' | 'key' | 'cells' | 'reason' | 'expected', string>[]) {
+  for (const col of g.cells.split('|').map((c) => c.trim()).filter(Boolean)) {
+    gapIndex.set(`${g.file}|${g.key}|${col}`, g.reason);
   }
-  if (!expired) notes.push(`${entry.reason} (until ${entry.expires})`);
+  const overdue = g.expected && g.expected < today ? ', overdue' : '';
+  notes.push(`${g.file} "${g.key}" ${g.cells}: ${g.reason} (expected ${g.expected || '?'}${overdue})`);
 }
 
 /** Empty cells are only legal when registered as a known gap. */
@@ -86,7 +83,7 @@ function cell(row: Record<string, string>, col: string, file: string, nameCol = 
   if (v !== '') return v;
   const name = row[nameCol] ?? '?';
   if (gapIndex.has(`${file}|${name}|${col}`) || gapIndex.has(`${file}|@all|${col}`)) return '';
-  fail(`${file}: "${name}" has an empty ${col} that is not registered in known_gaps.json`);
+  fail(`${file}: "${name}" has an empty ${col} that is not registered in known_gaps.csv`);
   return '';
 }
 

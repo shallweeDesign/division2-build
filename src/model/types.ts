@@ -212,7 +212,7 @@ export interface DataMeta {
   fetchedAt: string;
   license: string;
   licenseUrl: string;
-  /** Unexpired entries from the upstream known_gaps.json. */
+  /** Unexpired entries from the upstream known_gaps.csv. */
   knownGaps: string[];
 }
 
