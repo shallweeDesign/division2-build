@@ -7,9 +7,7 @@
  * names the rest of the site uses (the chart's wording differs in a few
  * places, e.g. 投資者 for 投資人).
  *
- * `new` marks the chart's * (全新). Loaded for Bear is read from the chart's
- * 重裝出擊: it is the one new exotic piece the chart's Chinese can be, but no
- * in-game screenshot confirms that name yet.
+ * `new` marks the chart's * (全新).
  */
 import type { Bilingual } from './collectibles/types.ts';
 

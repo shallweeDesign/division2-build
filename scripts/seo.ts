@@ -13,7 +13,7 @@
  */
 import type { Plugin } from 'vite';
 
-export const SITE = 'https://shallweedesign.github.io/lab/division2_builder/';
+export const SITE = 'https://shallweedesign.com/lab/division2_builder/';
 
 interface Page { path: string; title: string; description: string; summary: string }
 

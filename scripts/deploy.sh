@@ -3,7 +3,7 @@
 # 部署到 GitHub Pages / Sync a fresh build into the Pages site.
 #
 # The target is a folder inside another repo (shallweeDesign.github.io), served
-# at https://shallweedesign.github.io/lab/division2_builder/.
+# at https://shallweedesign.com/lab/division2_builder/.
 #
 # Why this exists rather than a plain `cp`: Vite names assets by content hash,
 # so every rebuild writes new filenames beside the old ones. Copying over the

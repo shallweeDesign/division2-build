@@ -83,7 +83,7 @@ stops after syncing and prints the commit/push commands rather than running
 them. It aborts if the drive is not mounted, or if the build was made for the
 wrong base path.
 
-上線位置 / Live at: <https://shallweedesign.github.io/lab/division2_builder/>
+上線位置 / Live at: <https://shallweedesign.com/lab/division2_builder/>
 
 `npm run data` **直接失敗**的情況：未登記的空白儲存格、已過期的 known gap、
 無法解析的槽位語法、指向不存在屬性／stat／天賦／套裝的參照。
