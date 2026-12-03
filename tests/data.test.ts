@@ -506,3 +506,13 @@ describe('one exotic at a time', () => {
     expect(b.gear.gloves.itemId).not.toBeNull();
   });
 });
+
+describe('Retaliation blueprints', () => {
+  it('names only items that exist, all with a Chinese name', async () => {
+    const { FACTIONS } = await import('../src/data/blueprints.ts');
+    const real = new Set([...data.weapons.map((w) => w.name), ...Object.values(data.gear).flat().map((i) => i.name)]);
+    const drops = FACTIONS.flatMap((f) => [...f.killSquad, ...f.completion]).map((d) => d.en);
+    expect(drops.filter((n) => !real.has(n))).toEqual([]);
+    expect(drops.filter((n) => !ITEM_ZH[n])).toEqual([]);
+  });
+});

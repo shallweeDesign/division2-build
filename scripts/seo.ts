@@ -49,6 +49,18 @@ export const PAGES: Page[] = [
     description: '全境封鎖2 收集品清單：河狸等收集品與突襲（Raid）收集品，可勾選進度。The Division 2 collectibles checklist, including beavers and raids.',
     summary: '河狸等收集品與突襲收集品清單，可勾選進度。',
   },
+  {
+    path: 'blueprints/',
+    title: '報復行動設計圖 · 全境封鎖2 / The Division 2 Retaliation Blueprints',
+    description: '全境封鎖2 報復行動（Retaliation）設計圖掉落：六大派系殺戮小隊與完成獎勵的奇特設計圖，可搜尋。The Division 2 Retaliation exotic blueprint drops by faction.',
+    summary: '六大派系殺戮小隊與完成報復行動的奇特設計圖掉落，可搜尋。',
+  },
+  {
+    path: 'events/',
+    title: '活動 · 全境封鎖2 / The Division 2 Events',
+    description: '全境封鎖2 賽季活動時間與加成：數值與資源加倍活動。The Division 2 season events with dates and bonuses.',
+    summary: '本賽季活動時間與加成。',
+  },
 ];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

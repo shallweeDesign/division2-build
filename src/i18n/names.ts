@@ -383,6 +383,8 @@ export const ITEM_ZH: Record<string, string> = {
   'Blackout': '斷電',  // Bahamut post screenshot (2026-12-03)
   'Power Spike': '功率尖峰',  // ditto
   'Forward Observer': '前瞻觀測員',  // ditto, exotic mask
+  'Loaded for Bear': '重裝出擊',  // the Retaliation chart's new Black Tusk exotic; inferred, not seen in game
+  'Sarru': '沙羅',  // on the user's in-game name list (2026-10-26)
   'Thrive': '茁壯',  // ditto
   'Siphon': '虹吸',  // ditto
   'Hearty': '強健',  // ditto
@@ -524,6 +526,11 @@ export const ITEM_ZH: Record<string, string> = {
   'Concentrated Company Mask': '專注面具',
   'Core Strength Mask': '訓練面具',
   'Ember Engine Mask': '空氣呼吸器面具',
+  // Field General pieces, the user's in-game screenshot (2026-12-03); chest and backpack not seen yet.
+  'Field General Mask': '長傳面罩',
+  'Field General Gloves': '達陣手套',
+  'Field General Holster': '絆腿槍套',
+  'Field General Kneepads': '達陣區護膝',
   'Ortiz: Reficere Mask': '電弧面具',
   // Chest
   'Hard Wired Chest': '「蛇形」陣列背心',
