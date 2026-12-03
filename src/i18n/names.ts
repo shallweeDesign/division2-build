@@ -83,6 +83,7 @@ export const GEAR_SET_ZH: Record<string, string> = {
   'Core Strength': '核心力量',
   'Eclipse Protocol': '日蝕協定',
   'Ember Engine': '餘燼引擎',
+  'Field General': '四分衛',   // Bahamut post screenshot (2026-12-03)
   'Foundry Bulwark': '鑄造廠堡壘',
   'Future Initiative': '未來主動權',
   'Hard Wired': '固線連結',
@@ -148,6 +149,7 @@ const EXOTIC_WEAPON_ZH: Record<string, string> = {
   'Pestilence': '鼠疫',
   'Prima Donna': '核心人物',
   'Regulus': '王子左輪手槍',
+  'August': '奧古斯特',   // Bahamut post screenshot (2026-12-03)
   'Ruthless': '冷酷無情',   // the user's screenshot (2026-10-26)
   'Sacrum Imperium': '神聖帝國',
   'Scorpio': '天蠍座',
@@ -378,6 +380,13 @@ export const ITEM_ZH: Record<string, string> = {
   'Backbone': '骨幹',  // Perfect Unstoppable Force
   'Battery Pack': '電池包',  // Perfect Calculated
   'Benefactor': '贊助人',  // Perfect Empathic Resolve
+  'Blackout': '斷電',  // Bahamut post screenshot (2026-12-03)
+  'Power Spike': '功率尖峰',  // ditto
+  'Forward Observer': '前瞻觀測員',  // ditto, exotic mask
+  'Thrive': '茁壯',  // ditto
+  'Siphon': '虹吸',  // ditto
+  'Hearty': '強健',  // ditto
+  'Magnet': '磁鐵',  // ditto
   'Bober': '飽勃',  // Perfect Entrench; spelled as the game list has it
   'Bulldog': '鬥牛犬',  // Perfect Composure
   "Caesar's Guard": '凱撒護胸',  // Perfect Skilled

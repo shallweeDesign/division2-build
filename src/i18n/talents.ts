@@ -294,6 +294,9 @@ const GEAR_SET: Record<string, string> = {
   'Crowd Control': '敵對談判', 'Target Rich Environment': '目標充足環境', 'Critical Measures': '緊急措施',
   // 2026-11-19 screenshot.
   'Apex Engine': '巔峰引擎', 'Veer Override': '維爾覆寫', 'Veer Failsafe': '維爾保險',
+  // 2026-12-03, Bahamut post screenshot.
+  'Helping Hand': '援手', Blitz: '閃擊', 'Water Boy': '送水員', 'Strike Order': '攻擊命令',
+  Convergent: '匯聚', Technophobia: '科技恐懼症',
 };
 
 /**
