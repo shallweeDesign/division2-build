@@ -9,7 +9,7 @@ import { t } from '../i18n/index.ts';
 import { el } from './dom.ts';
 import { accountWidget } from './account.ts';
 
-export type Page = 'build' | 'loot' | 'collectibles' | 'map' | 'talents' | 'blueprints' | 'events';
+export type Page = 'build' | 'loot' | 'collectibles' | 'map' | 'talents' | 'blueprints' | 'events' | 'expertise';
 
 const HREF: Record<Page, string> = {
   build: import.meta.env.BASE_URL,
@@ -19,6 +19,7 @@ const HREF: Record<Page, string> = {
   talents: `${import.meta.env.BASE_URL}talents/`,
   blueprints: `${import.meta.env.BASE_URL}blueprints/`,
   events: `${import.meta.env.BASE_URL}events/`,
+  expertise: `${import.meta.env.BASE_URL}expertise/`,
 };
 
 export function renderHeader(header: HTMLElement, page: Page, actions: (Node | null)[]) {
@@ -30,7 +31,7 @@ export function renderHeader(header: HTMLElement, page: Page, actions: (Node | n
   header.replaceChildren(
     el('h1', {}, [t('title')]),
     el('nav', { class: 'tabs' }, [
-      tab('build', t('navBuild')), tab('talents', t('navTalents')), tab('loot', t('navLoot')), tab('collectibles', t('navCollectibles')), tab('blueprints', t('navBlueprints')), tab('events', t('navEvents')), tab('map', t('navMap')),
+      tab('build', t('navBuild')), tab('talents', t('navTalents')), tab('loot', t('navLoot')), tab('collectibles', t('navCollectibles')), tab('expertise', t('navExpertise')), tab('blueprints', t('navBlueprints')), tab('events', t('navEvents')), tab('map', t('navMap')),
     ]),
     el('div', { class: 'header-actions' }, [...actions, accountWidget()]),
   );

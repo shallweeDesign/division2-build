@@ -50,6 +50,12 @@ export const PAGES: Page[] = [
     summary: '河狸等收集品與突襲收集品清單，可勾選進度。',
   },
   {
+    path: 'expertise/',
+    title: '專精升級材料 · 全境封鎖2 / The Division 2 Expertise Materials',
+    description: '全境封鎖2 專精升級材料計算：武器、防具、技能專精 1–30 級所需鋼鐵、鈦合金、實戰、國土、奇特零件等材料，升級原型前必看。The Division 2 Expertise 1–30 material calculator for Prototype upgrades.',
+    summary: '武器、防具、技能專精 1–30 級所需材料計算，升級原型前必看。',
+  },
+  {
     path: 'blueprints/',
     title: '報復行動設計圖 · 全境封鎖2 / The Division 2 Retaliation Blueprints',
     description: '全境封鎖2 報復行動（Retaliation）設計圖掉落：六大派系殺戮小隊與完成獎勵的奇特設計圖，可搜尋。The Division 2 Retaliation exotic blueprint drops by faction.',

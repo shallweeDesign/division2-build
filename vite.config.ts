@@ -26,6 +26,7 @@ export default defineConfig(({ command }) => ({
         talents: fileURLToPath(new URL('talents/index.html', import.meta.url)),
         blueprints: fileURLToPath(new URL('blueprints/index.html', import.meta.url)),
         events: fileURLToPath(new URL('events/index.html', import.meta.url)),
+        expertise: fileURLToPath(new URL('expertise/index.html', import.meta.url)),
         mapEdit: fileURLToPath(new URL('map-edit/index.html', import.meta.url)),
       },
     },

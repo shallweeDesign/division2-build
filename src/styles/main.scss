@@ -1096,3 +1096,48 @@ $hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 .ev-dates { color: $muted; font-variant-numeric: tabular-nums; }
 .ev-bonuses { margin: .3rem 0 0; padding-left: 1.2rem; }
+
+// 專精升級 / Expertise: calculator, level tables, skill bonuses.
+.xp { display: grid; gap: 1rem; max-width: 980px; }
+.xp-rows { display: grid; gap: .4rem; margin-bottom: .5rem; }
+.xp-row {
+  display: grid; grid-template-columns: minmax(3.5rem, 1fr) repeat(3, minmax(0, 6rem)); gap: .5rem; align-items: center;
+  input {
+    width: 100%; padding: .35rem .5rem; font: inherit; color: $text; background: $panel-2;
+    border: 1px solid $line; border-radius: 3px; font-variant-numeric: tabular-nums;
+    &:focus { outline: none; border-color: $accent; }
+  }
+}
+.xp-row-head { font-size: .72rem; letter-spacing: .06em; color: $muted; }
+.xp-cat { font-weight: 600; }
+.xp-cost {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+}
+.xp-mat {
+  display: flex; justify-content: space-between; gap: .5rem; padding: .4rem .6rem;
+  background: $panel-2; border-left: 3px solid $line; border-radius: 2px;
+  strong { font-variant-numeric: tabular-nums; }
+  &.is-recon { border-left-color: $warn; }
+  &.is-shd { border-left-color: $accent; }
+  &.is-exotic { border-left-color: $offensive; }
+}
+.xp-none { margin: 0; color: $muted; }
+.xp-table {
+  summary { cursor: pointer; font-weight: 600; }
+  &[open] summary { margin-bottom: .6rem; }
+}
+.xp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.xp-table table {
+  border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; white-space: nowrap;
+  th, td { padding: .25rem .5rem; border-bottom: 1px solid $line; text-align: right; }
+  thead th { color: $muted; font-weight: 600; text-align: center; }
+  tbody th { color: $muted; text-align: center; }
+  .xp-sum { background: rgba($accent, .05); }
+}
+.xp-bonus { display: grid; gap: 0 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+
+@media (max-width: 480px) {
+  .xp-row { grid-template-columns: minmax(3rem, 1fr) repeat(3, minmax(0, 4.5rem)); gap: .35rem; }
+  .xp-row input { font-size: 16px; }
+}
