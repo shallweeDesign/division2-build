@@ -438,6 +438,7 @@ select, input[type="number"] {
 .loot-cache {
   background: $panel-2; border-left: 3px solid $accent; padding: .5rem .75rem; border-radius: 2px;
   .loot-cache-type { display: block; font-size: .78rem; color: $muted; }
+  .loot-schematic { display: block; }
 }
 
 @media (max-width: 480px) {

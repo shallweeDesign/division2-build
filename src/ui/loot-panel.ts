@@ -23,7 +23,7 @@ function name(en: string, zh: (s: string) => string | undefined) {
 }
 
 function sourceLink() {
-  return el('a', { href: LOOT_PAGE, target: '_blank', rel: 'noopener' }, ['raigulus.github.io/division-2/loot']);
+  return el('a', { href: LOOT_PAGE, target: '_blank', rel: 'noopener' }, ['prototrack.gg/target-loot']);
 }
 
 function meta(label: string, value: (Node | string)[]) {
@@ -100,6 +100,22 @@ function renderSnapshot(snap: LootSnapshot) {
     ])
     : null;
 
+  const schematicGroups = ([
+    ['lootTalentSchematics', snap.talentSchematics],
+    ['lootAttributeSchematics', snap.attributeSchematics],
+  ] as const).filter(([, items]) => items.length);
+  // English only: the game's Chinese names for these are not in the dataset.
+  const schematics = schematicGroups.length
+    ? el('section', { class: 'loot-card' }, [
+      el('h2', { class: 'col-heading' }, [t('lootSchematics')]),
+      el('ul', { class: 'loot-caches' }, schematicGroups.map(([key, items]) =>
+        el('li', { class: 'loot-cache' }, [
+          el('span', { class: 'loot-cache-type' }, [t(key)]),
+          ...items.map((item) => el('span', { class: 'loot-plain loot-schematic' }, [item])),
+        ]))),
+    ])
+    : null;
+
   return [
     el('dl', { class: 'loot-meta' }, [
       meta(t('lootDate'), [snap.date]),
@@ -116,6 +132,7 @@ function renderSnapshot(snap: LootSnapshot) {
       missions,
     ]),
     caches,
+    schematics,
   ];
 }
 

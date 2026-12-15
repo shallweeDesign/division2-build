@@ -30,7 +30,7 @@ function renderAll() {
   ]);
   banner.replaceChildren(
     el('span', {}, [t('lootBanner')]),
-    el('a', { href: LOOT_PAGE, target: '_blank', rel: 'noopener' }, ['Raigulus']),
+    el('a', { href: LOOT_PAGE, target: '_blank', rel: 'noopener' }, ['ProtoTrack']),
   );
   renderLootPanel(root);
 }

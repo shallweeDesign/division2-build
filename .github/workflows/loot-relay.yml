@@ -1,0 +1,53 @@
+# 每日戰利品轉存 / Copy ProtoTrack's daily loot file where the page can read it.
+#
+# prototrack.gg serves target-loot-current.txt without a CORS header, so the
+# loot page cannot fetch it from our domain. This copies it verbatim to the
+# `loot-data` branch; the page reads it from raw.githubusercontent.com, which
+# allows any origin (and caches for about 5 minutes).
+#
+# The source updates a minute or two after the 08:00 UTC reset. The extra runs
+# through the day pick up late corrections. A commit is made only when the file
+# changed, so most runs push nothing.
+name: Loot relay
+
+on:
+  schedule:
+    - cron: '5,15,30 8 * * *'
+    - cron: '0 9-23/2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: loot-relay
+  cancel-in-progress: false
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch the source file
+        run: |
+          curl -fsS --retry 3 --max-time 30 \
+            -A 'division2-build loot relay (+https://shallweedesign.com/lab/division2_builder/loot/)' \
+            https://prototrack.gg/target-loot/target-loot-current.txt -o "$RUNNER_TEMP/loot.txt"
+          # Never replace a good copy with an error page: the core must be there.
+          grep -Eq '^Date: [0-9]{4}-[0-9]{2}-[0-9]{2}' "$RUNNER_TEMP/loot.txt"
+          grep -q '^Missions:' "$RUNNER_TEMP/loot.txt"
+      - name: Commit it to loot-data if it changed
+        env:
+          REPO: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git clone -q --depth 1 --branch loot-data "$REPO" data 2>/dev/null; then
+            cd data
+          else
+            git init -q -b loot-data data && cd data && git remote add origin "$REPO"
+          fi
+          cp "$RUNNER_TEMP/loot.txt" target-loot-current.txt
+          git add target-loot-current.txt
+          if git diff --cached --quiet; then echo 'Unchanged.'; exit 0; fi
+          git commit -q -m "Loot: $(sed -n 's/^Date: //p' target-loot-current.txt)"
+          git push -q origin loot-data

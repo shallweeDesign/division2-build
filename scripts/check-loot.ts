@@ -11,7 +11,7 @@
  *
  * Writes a Markdown report to stdout. Exit 1: something needs a look.
  */
-import { LOOT_PAGE, LOOT_URL, isStale, parseLoot } from '../src/model/loot.ts';
+import { LOOT_PAGE, LOOT_SOURCE_URL, LOOT_URL, isStale, parseLoot } from '../src/model/loot.ts';
 import { resolveLoot } from '../src/model/loot-vocab.ts';
 import { loadOverrides } from '../src/i18n/overrides.ts';
 
@@ -20,19 +20,31 @@ const notes: string[] = [];
 
 await loadOverrides();
 
-let raw: unknown = null;
-try {
-  // LOOT_URL in the environment points the check at a test file instead.
-  const res = await fetch(process.env.LOOT_URL || LOOT_URL, { cache: 'no-store' });
-  if (!res.ok) problems.push(`Fetching the snapshot failed: HTTP ${res.status}.`);
-  else raw = await res.json();
-} catch (e) {
-  problems.push(`Fetching the snapshot failed: ${(e as Error).message}`);
+/** The text at `url`, or null with the reason recorded under `problems`. */
+async function fetchText(url: string, what: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (res.ok) return await res.text();
+    problems.push(`Fetching ${what} failed: HTTP ${res.status}.`);
+  } catch (e) {
+    problems.push(`Fetching ${what} failed: ${(e as Error).message}`);
+  }
+  return null;
 }
 
+// LOOT_URL in the environment points the check at a test file instead.
+const raw = await fetchText(process.env.LOOT_URL || LOOT_URL, 'the snapshot');
 const snap = raw === null ? null : parseLoot(raw);
 if (raw !== null && !snap) {
   problems.push('The snapshot no longer has the shape the page expects (date + missions). The source format may have changed.');
+}
+
+// The page reads the relay's copy; if the copy lags the source, the relay has stopped.
+if (snap && !process.env.LOOT_URL) {
+  const source = parseLoot(await fetchText(LOOT_SOURCE_URL, 'the source file'));
+  if (source && source.date !== snap.date) {
+    problems.push(`The relay's copy is dated ${snap.date} but the source is at ${source.date}: check the loot-relay workflow.`);
+  }
 }
 
 if (snap) {

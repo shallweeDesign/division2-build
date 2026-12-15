@@ -325,6 +325,9 @@ const UI = {
   lootTitle: { 'zh-tw': '今日目標戰利品', en: 'Targeted loot today' },
   lootMissions: { 'zh-tw': '任務與目標戰利品', en: 'Missions and target loot' },
   lootCaches: { 'zh-tw': '升級行動補給商補給箱', en: 'Escalation Requisition vendor caches' },
+  lootSchematics: { 'zh-tw': '設計圖補給箱', en: 'Schematic caches' },
+  lootTalentSchematics: { 'zh-tw': '天賦設計圖', en: 'Talent schematics' },
+  lootAttributeSchematics: { 'zh-tw': '屬性設計圖', en: 'Attribute schematics' },
   lootMission: { 'zh-tw': '任務', en: 'Mission' },
   lootTarget: { 'zh-tw': '目標戰利品', en: 'Target loot' },
   lootDate: { 'zh-tw': '日期', en: 'Date' },
@@ -381,8 +384,8 @@ const UI = {
   },
   lootNotOk: { 'zh-tw': '來源標示的狀態：{s}', en: 'Source status: {s}' },
   lootBanner: {
-    'zh-tw': '每日戰利品資料來源：Raigulus（每天自動檢查）。非官方資料，請以遊戲內為準。',
-    en: 'Daily loot data: Raigulus (checked automatically each day). Unofficial — verify in game.',
+    'zh-tw': '每日戰利品資料來源：ProtoTrack（每天自動檢查）。非官方資料，請以遊戲內為準。',
+    en: 'Daily loot data: ProtoTrack (checked automatically each day). Unofficial — verify in game.',
   },
   slot: {
     mask: { 'zh-tw': '面罩', en: 'Mask' },

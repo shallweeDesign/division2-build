@@ -29,7 +29,7 @@ describe('map places', () => {
   });
 
   it('names the missions the way the loot snapshot does', () => {
-    // As they appear in Raigulus' escalation rotation, 2026-10-15.
+    // As they appear in the escalation rotation (Raigulus 2026-10-15; same names on ProtoTrack).
     for (const name of ['ViewPoint Museum', 'Jefferson Trade Center', 'Bank Headquarters', 'DCD Headquarters']) {
       expect(MISSIONS.some((p) => p.en === name), name).toBe(true);
     }

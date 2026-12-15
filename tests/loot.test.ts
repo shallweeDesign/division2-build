@@ -1,63 +1,76 @@
-/** 每日戰利品 / Parsing the Raigulus snapshot and naming what it lists. */
+/** 每日戰利品 / Parsing the ProtoTrack snapshot and naming what it lists. */
 import { describe, expect, it } from 'vitest';
 import { isStale, localClock, localDate, nextReset, parseLoot, rotationDate } from '../src/model/loot.ts';
 import { cacheTypeZh, lootZh, missionZh } from '../src/i18n/loot.ts';
 import { applyRows } from '../src/i18n/overrides.ts';
 
-/** The file as served on 2026-10-09, trimmed of fields we do not read. */
-const SAMPLE = {
-  date: '2026-10-09',
-  rotation: 'Weekly Escalation Rotation',
-  missions: [
-    { mission: 'Pathway Park', loot: 'Walker, Harris & Co' },
-    { mission: 'Camp White Oak', loot: 'Hana-U Corporation' },
-    { mission: 'Grand Washington Hotel', loot: 'Grupo Sombra S.A.' },
-    { mission: 'Jefferson Trade Center', loot: 'Petrov Defense Group' },
-    { mission: 'Federal Emergency Bunker', loot: 'Heartbreaker' },
-  ],
-  vendor_caches: [
-    { type: 'Weapons', item: 'MMRs' },
-    { type: 'Gear', item: 'Chest Pieces' },
-  ],
-  last_updated: '2026-10-09 10:01',
-  last_checked: '2026-10-09 10:05 UTC',
-  status: 'ok',
-  next_expected_update: 'Around 07:00 UTC',
-  snapshot_note: 'Current dated loot snapshot is available.',
-};
+/** ProtoTrack's file as served on 2026-12-15 (rotation 2026-12-14). */
+const SAMPLE = `Daily Escalation Target Loot
+Date: 2026-12-14
+Rotation: Weekly Escalation Rotation
+
+Missions:
+- Stranded Tanker: Measured Assembly
+- ViewPoint Museum: Gila Guard
+- Jefferson Trade Center: Hana-U Corporation
+- Bank Headquarters: Badger Tuff
+- DCD Headquarters: Urban Lookout
+
+Vendor Caches:
+- Weapons: Pistols
+- Gear: Gloves
+
+Talent Schematics:
+- Shotgun Talent Schematic
+- Body Armor Talent Schematic
+
+Attribute Schematics:
+- Advanced Gear Schematic
+- Experimental Group A Schematic
+
+Last updated: 2026-12-14 09:01
+Source: ProtoTrack.gg
+`;
 
 describe('parseLoot', () => {
   it('reads the live shape', () => {
     const snap = parseLoot(SAMPLE)!;
-    expect(snap.date).toBe('2026-10-09');
+    expect(snap.date).toBe('2026-12-14');
+    expect(snap.rotation).toBe('Weekly Escalation Rotation');
     expect(snap.missions).toHaveLength(5);
+    expect(snap.missions[0]).toEqual({ mission: 'Stranded Tanker', loot: 'Measured Assembly' });
     expect(snap.vendorCaches).toEqual([
-      { type: 'Weapons', item: 'MMRs' },
-      { type: 'Gear', item: 'Chest Pieces' },
+      { type: 'Weapons', item: 'Pistols' },
+      { type: 'Gear', item: 'Gloves' },
     ]);
-    expect(snap.lastChecked).toBe('2026-10-09 10:05 UTC');
+    expect(snap.talentSchematics).toEqual(['Shotgun Talent Schematic', 'Body Armor Talent Schematic']);
+    expect(snap.attributeSchematics).toEqual(['Advanced Gear Schematic', 'Experimental Group A Schematic']);
+    expect(snap.lastChecked).toBe('2026-12-14 09:01');
+    expect(snap.status).toBe('');
+  });
+
+  it('splits a mission row at its first colon only', () => {
+    const snap = parseLoot(SAMPLE.replace('Gila Guard', 'Ortiz: Reficere'))!;
+    expect(snap.missions[1]).toEqual({ mission: 'ViewPoint Museum', loot: 'Ortiz: Reficere' });
+  });
+
+  it('accepts Windows line endings', () => {
+    expect(parseLoot(SAMPLE.replace(/\n/g, '\r\n'))!.missions).toHaveLength(5);
   });
 
   it('rejects a file whose core is missing', () => {
     expect(parseLoot(null)).toBeNull();
-    expect(parseLoot({ ...SAMPLE, date: 'today' })).toBeNull();
-    expect(parseLoot({ ...SAMPLE, missions: 'none' })).toBeNull();
-    expect(parseLoot({ ...SAMPLE, missions: [{ mission: '', loot: '' }] })).toBeNull();
+    expect(parseLoot('<!doctype html><title>502 Bad Gateway</title>')).toBeNull();
+    expect(parseLoot(SAMPLE.replace('Date: 2026-12-14', 'Date: today'))).toBeNull();
+    expect(parseLoot(SAMPLE.replace(/Missions:[\s\S]*?\n\n/, ''))).toBeNull();
   });
 
   it('drops malformed rows and tolerates missing extras', () => {
-    const snap = parseLoot({
-      date: '2026-10-09',
-      missions: [{ mission: 'A', loot: 'B' }, { mission: 'C' }, null],
-    })!;
+    const snap = parseLoot('Date: 2026-12-14\nMissions:\n- A: B\n- C\n- : D\n')!;
     expect(snap.missions).toEqual([{ mission: 'A', loot: 'B' }]);
     expect(snap.vendorCaches).toEqual([]);
+    expect(snap.talentSchematics).toEqual([]);
     expect(snap.lastChecked).toBe('');
-  });
-
-  it('falls back to last_updated when last_checked is absent', () => {
-    const { last_checked: _, ...rest } = SAMPLE;
-    expect(parseLoot(rest)!.lastChecked).toBe('2026-10-09 10:01');
   });
 });
 
@@ -70,10 +83,10 @@ describe('dates and times', () => {
   });
 
   it('does not flag the current rotation as stale between UTC midnight and the reset', () => {
-    const snap = parseLoot(SAMPLE)!;                          // date 2026-10-09
-    expect(isStale(snap, new Date('2026-10-10T03:00:00Z'))).toBe(false);
-    expect(isStale(snap, new Date('2026-10-10T07:59:00Z'))).toBe(false);
-    expect(isStale(snap, new Date('2026-10-10T08:03:00Z'))).toBe(true);
+    const snap = parseLoot(SAMPLE)!;                          // date 2026-12-14
+    expect(isStale(snap, new Date('2026-12-15T03:00:00Z'))).toBe(false);
+    expect(isStale(snap, new Date('2026-12-15T07:59:00Z'))).toBe(false);
+    expect(isStale(snap, new Date('2026-12-15T08:03:00Z'))).toBe(true);
   });
 
   it('finds the next reset, rolling to tomorrow once today\'s has passed', () => {
@@ -99,7 +112,7 @@ describe('dates and times', () => {
 
 describe('loot names', () => {
   it('finds every target in today\'s sample, despite the missing trailing dot', () => {
-    for (const { loot } of SAMPLE.missions) expect(lootZh(loot), loot).toBeTruthy();
+    for (const { loot } of parseLoot(SAMPLE)!.missions) expect(lootZh(loot), loot).toBeTruthy();
     expect(lootZh('Walker, Harris & Co')).toBe(lootZh('Walker, Harris & Co.'));
   });
 
@@ -119,7 +132,7 @@ describe('loot names', () => {
   });
 
   it('names the vendor caches', () => {
-    for (const { type, item } of SAMPLE.vendor_caches) {
+    for (const { type, item } of parseLoot(SAMPLE)!.vendorCaches) {
       expect(cacheTypeZh(type)).toBeTruthy();
       expect(lootZh(item)).toBeTruthy();
     }

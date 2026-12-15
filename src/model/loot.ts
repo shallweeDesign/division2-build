@@ -1,19 +1,24 @@
 /**
- * 每日戰利品 / Today's targeted loot, as published by Raigulus.
+ * 每日戰利品 / Today's targeted loot, as published by ProtoTrack.
  *
- * https://raigulus.github.io/division-2/loot/ re-checks the rotation a few
- * times a day and writes the result to a small JSON file, served with
- * `Access-Control-Allow-Origin: *`. The page reads that file live rather than
- * baking it in: it changes daily, and a copy in the bundle would be stale by
- * the next morning.
+ * https://prototrack.gg/target-loot/target-loot.php keeps the rotation and
+ * writes it to a small plain-text file, `target-loot-current.txt`. That file
+ * has no CORS header, so a browser on our domain cannot read it; the
+ * `loot-relay` workflow copies it verbatim to the `loot-data` branch, and the
+ * page reads the copy from raw.githubusercontent.com, which allows any origin.
+ * It is read live rather than baked in: it changes daily, and a copy in the
+ * bundle would be stale by the next morning.
  *
  * Nothing here trusts the shape. The file belongs to someone else and can
  * change without notice, so `parseLoot` keeps what it recognises and returns
  * null when the core of it — the date and the mission list — is gone.
  */
 
-export const LOOT_URL = 'https://raigulus.github.io/assets/data/escalation-target-loot.json';
-export const LOOT_PAGE = 'https://raigulus.github.io/division-2/loot/';
+/** What the page reads: the relay's copy. */
+export const LOOT_URL = 'https://raw.githubusercontent.com/shallweeDesign/division2-build/loot-data/target-loot-current.txt';
+/** The file the relay copies. */
+export const LOOT_SOURCE_URL = 'https://prototrack.gg/target-loot/target-loot-current.txt';
+export const LOOT_PAGE = 'https://prototrack.gg/target-loot/target-loot.php';
 
 const TIMEOUT_MS = 8000;
 
@@ -26,39 +31,58 @@ export interface LootSnapshot {
   rotation: string;
   missions: LootMission[];
   vendorCaches: VendorCache[];
-  /** `ok` when the source considers today's snapshot current. */
+  talentSchematics: string[];
+  attributeSchematics: string[];
+  /** `ok` when the source considers today's snapshot current. ProtoTrack's file has none. */
   status: string;
   lastChecked: string;
   note: string;
 }
 
-const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+/** `Name: value` → `[Name, value]`, split at the first colon only ("Ortiz: Reficere"). */
+function pair(line: string): [string, string] | null {
+  const i = line.indexOf(':');
+  return i > 0 ? [line.slice(0, i).trim(), line.slice(i + 1).trim()] : null;
+}
 
-/** 驗證並整理 / Keep the parts we recognise; null if the core is missing. */
-export function parseLoot(raw: unknown): LootSnapshot | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
+/**
+ * 驗證並整理 / Read the plain-text file: `Key: value` lines, and headings
+ * (`Missions:`) followed by `- ` items. Keep the parts we recognise; null if
+ * the core is missing.
+ */
+export function parseLoot(text: unknown): LootSnapshot | null {
+  if (typeof text !== 'string') return null;
+  const fields: Record<string, string> = {};
+  const lists: Record<string, string[]> = {};
+  let list: string[] | null = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('-')) { list?.push(line.slice(1).trim()); continue; }
+    const kv = pair(line);
+    // The title line, or anything else we do not know, ends the current list.
+    if (!kv) { list = null; continue; }
+    const key = kv[0].toLowerCase();
+    if (kv[1]) { fields[key] = kv[1]; list = null; } else list = lists[key] = [];
+  }
 
-  const date = str(r.date);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Array.isArray(r.missions)) return null;
+  const date = fields.date ?? '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
 
-  const missions = r.missions
-    .map((m) => ({ mission: str(m?.mission), loot: str(m?.loot) }))
-    .filter((m) => m.mission && m.loot);
+  const pairs = (key: string) => (lists[key] ?? []).map(pair).filter((p): p is [string, string] => !!p && !!p[0] && !!p[1]);
+  const missions = pairs('missions').map(([mission, loot]) => ({ mission, loot }));
   if (!missions.length) return null;
-
-  const vendorCaches = (Array.isArray(r.vendor_caches) ? r.vendor_caches : [])
-    .map((c) => ({ type: str(c?.type), item: str(c?.item) }))
-    .filter((c) => c.type && c.item);
 
   return {
     date,
-    rotation: str(r.rotation),
+    rotation: fields.rotation ?? '',
     missions,
-    vendorCaches,
-    status: str(r.status),
-    lastChecked: str(r.last_checked) || str(r.last_updated),
-    note: str(r.snapshot_note),
+    vendorCaches: pairs('vendor caches').map(([type, item]) => ({ type, item })),
+    talentSchematics: (lists['talent schematics'] ?? []).filter(Boolean),
+    attributeSchematics: (lists['attribute schematics'] ?? []).filter(Boolean),
+    status: '',
+    lastChecked: fields['last updated'] ?? '',
+    note: '',
   };
 }
 
@@ -66,11 +90,10 @@ export function parseLoot(raw: unknown): LootSnapshot | null {
  * 每日重置 / The game's daily reset, 08:00 UTC, which is when the targeted loot
  * rotates.
  *
- * Not taken from the source's `next_expected_update`: that says "Around 07:00
- * UTC", but its own commit history shows the 07:05 check still carrying the
- * previous day and the new date first appearing at 08:05, on 2026-10-10 and
- * 2026-10-11 alike. Its `last_updated` is not UTC either (10:01 for an 08:0x
- * change), so neither field is used for timing.
+ * Observed on the previous source (Raigulus) in 2026-10, and confirmed by
+ * ProtoTrack's own "Next reset · 08:00 UTC". ProtoTrack's `Last updated` is
+ * not UTC (09:01 for a file modified at 08:01 GMT), so it is shown as given
+ * and never used for timing.
  */
 export const DAILY_RESET_UTC_HOUR = 8;
 
@@ -116,7 +139,7 @@ export function loadLoot(url = LOOT_URL): Promise<LootSnapshot | null> {
     try {
       const res = await fetch(url, { signal: abort.signal, cache: 'no-store' });
       if (!res.ok) return null;
-      return parseLoot(await res.json());
+      return parseLoot(await res.text());
     } catch {
       return null;
     } finally {
