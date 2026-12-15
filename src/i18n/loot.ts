@@ -39,7 +39,7 @@ export const MISSION_ZH: Record<string, string> = {
   'Roosevelt Island': '羅斯福島',
   'Tidal Basin': '潮汐盆地',
   // New York, so the map lists it as not on the DC map (owner, 2026-12-15).
-  'Stranded Tanker': '擱淺郵輪',
+  'Stranded Tanker': '擱淺油輪',
 };
 
 /** 補給箱類別 / Vendor cache categories, as the source words them. */
