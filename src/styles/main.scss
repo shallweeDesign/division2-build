@@ -747,6 +747,13 @@ $exotic: #ff4f3a;
   .col-heading { margin: 0 0 .15rem; }
 }
 .map-note { margin: 0; color: $muted; font-size: .78rem; line-height: 1.55; }
+.map-regions { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.map-region {
+  padding: .45rem .5rem; border: 1px solid $line; border-radius: 4px; background: none; color: $text;
+  font: inherit; font-size: .85rem; cursor: pointer;
+  &:hover { border-color: $accent; }
+  &.is-on { border-color: $accent; background: rgba(255, 106, 19, .12); color: #fff; }
+}
 .map-toggle {
   display: flex; align-items: center; gap: .5rem; font-size: .86rem; cursor: pointer;
   input { margin: 0; }
@@ -756,6 +763,8 @@ $exotic: #ff4f3a;
 .kind-mission .map-swatch, .map-pin.kind-mission { background: #5aa9e6; }
 .kind-stronghold .map-swatch, .map-pin.kind-stronghold { background: #e8c46a; }
 .kind-altar .map-swatch, .map-pin.kind-altar { background: #d23a3a; }
+.kind-side .map-swatch, .map-pin.kind-side { background: #8fc3ea; }
+.kind-base .map-swatch, .map-pin.kind-base { background: #4fc08d; }
 
 .map-pin {
   display: grid; place-items: center;
@@ -764,6 +773,7 @@ $exotic: #ff4f3a;
   color: #fff; font: 700 10px/1 system-ui, sans-serif;
   &.kind-stronghold { width: 22px; height: 22px; border-radius: 4px; transform: rotate(45deg); }
   &.kind-altar { width: 22px; height: 22px; }
+  &.kind-side, &.kind-base { width: 14px; height: 14px; }
   &.has-loot { box-shadow: 0 0 0 3px rgba($accent, .9); }
   &.done { background: #4fc08d; opacity: .7; }
 }
@@ -858,6 +868,8 @@ $hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   .map-pop-kind.kind-mission { color: #2b78b8; }
   .map-pop-kind.kind-stronghold { color: #a67c12; }
   .map-pop-kind.kind-altar { color: #b02424; }
+  .map-pop-kind.kind-side { color: #3a6f96; }
+  .map-pop-kind.kind-base { color: #23784f; }
   .map-pop-district { color: #666; font-size: .76rem; }
   .map-pop-loot b { color: #c2410c; }
   // The popup is light, so the same green and yellow, darkened to stay legible.

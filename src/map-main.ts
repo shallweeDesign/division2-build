@@ -1,4 +1,4 @@
-/** 地圖頁進入點 / Entry point for the D.C. map page. */
+/** 地圖頁進入點 / Entry point for the map page (D.C. and the New York maps). */
 import './styles/main.scss';
 import { lang, setLang, t } from './i18n/index.ts';
 import type { Lang } from './i18n/index.ts';

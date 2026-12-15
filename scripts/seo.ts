@@ -40,8 +40,8 @@ export const PAGES: Page[] = [
   {
     path: 'map/',
     title: '地圖 · 全境封鎖2 / The Division 2 Map',
-    description: '全境封鎖2 華盛頓特區互動地圖：任務位置、今日目標戰利品、血月祭壇。Interactive The Division 2 map of Washington, D.C. with missions, targeted loot and Red Moon altars.',
-    summary: '華盛頓特區互動地圖：任務位置、今日目標戰利品、血月祭壇。',
+    description: '全境封鎖2 互動地圖：華盛頓、紐約、布魯克林、中央公園的任務位置與今日目標戰利品。Interactive The Division 2 maps of Washington, D.C., New York, Brooklyn and Central Park with missions and targeted loot.',
+    summary: '華盛頓、紐約、布魯克林、中央公園互動地圖：任務位置、今日目標戰利品。',
   },
   {
     path: 'collectibles/',

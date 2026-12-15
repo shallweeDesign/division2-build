@@ -1,6 +1,8 @@
 /**
- * 地圖頁 / The D.C. map: missions, strongholds and the Red Moon altars on a
- * real-world base map, with today's targeted loot on the missions it drops in.
+ * 地圖頁 / The maps: D.C. (missions, strongholds, the Red Moon altars) and the
+ * three New York maps (main and side missions, settlements and safe houses),
+ * on a real-world base map, with today's targeted loot on the missions it
+ * drops in. One map at a time; the region is kept in the URL's hash.
  *
  * The base map and the district layers live in `map-base.ts`. The pins are
  * plain DOM markers — there are only a few dozen. Positions are the built-in
@@ -16,8 +18,10 @@ import { lootZh, missionZh } from '../i18n/loot.ts';
 import { lootTone, looseKey } from '../model/loot-vocab.ts';
 import { loadLoot, localClock, nextReset, rotationDate } from '../model/loot.ts';
 import type { LootSnapshot } from '../model/loot.ts';
-import { ALTARS, DISTRICTS, RED_MOON } from '../data/map/places.ts';
+import { ALTARS, DISTRICTS, MAP_BOUNDS, MAP_CENTER, RED_MOON, inRing } from '../data/map/places.ts';
 import type { MapPlace, PlaceKind } from '../data/map/places.ts';
+import { NY_REGIONS } from '../data/map/new-york.ts';
+import type { NyRegion, NyRegionId } from '../data/map/new-york.ts';
 import { applyOverrides, emptyOverrides, loadMapOverrides } from '../data/map/overrides.ts';
 import { DISTRICT_LAYERS, addAreaLayers, createMap, maplibregl, setAreaData } from './map-base.ts';
 import { el } from './dom.ts';
@@ -56,7 +60,19 @@ const OLD_TICKS = (day: string) => `d2b.map.altars.${day}`;
 
 type Layer = PlaceKind | 'district';
 type Layers = Record<Layer, boolean>;
-const layers: Layers = { district: true, mission: true, stronghold: true, altar: true, ...store.get<Partial<Layers>>(LAYERS_KEY, {}) };
+const layers: Layers = {
+  district: true, mission: true, stronghold: true, altar: true, side: true, base: true,
+  ...store.get<Partial<Layers>>(LAYERS_KEY, {}),
+};
+
+/** 地區 / Which map is shown: D.C., or one of the New York maps. */
+type RegionId = 'dc' | NyRegionId;
+const REGION_IDS: RegionId[] = ['dc', ...NY_REGIONS.map((r) => r.id)];
+const REGION_KEY = 'd2b.map.region';
+const fromHash = () => REGION_IDS.find((id) => `#${id}` === location.hash);
+let region: RegionId = fromHash() ?? store.get<RegionId>(REGION_KEY, 'dc');
+if (!REGION_IDS.includes(region)) region = 'dc';
+const nyRegion = (id: RegionId): NyRegion | undefined => NY_REGIONS.find((r) => r.id === id);
 /**
  * 今日勾選 / Today's ticks live in the player's data, so a signed-in player
  * sees them in every browser. Ticks from before that, kept in localStorage,
@@ -85,6 +101,20 @@ let current = applyOverrides(emptyOverrides());
 const markers = new Map<string, { place: MapPlace; marker: maplibregl.Marker; node: HTMLElement }>();
 let loot: LootSnapshot | null = null;
 
+/** 本區地點 / The places on the map now shown. */
+function regionPlaces(id: RegionId = region): MapPlace[] {
+  return nyRegion(id)?.places ?? [...current.strongholds, ...current.missions, ...current.altars];
+}
+
+/** 任務所在 / The map a mission is on, and its pin, across every map. */
+function findMission(name: string): { region: RegionId; place: MapPlace } | undefined {
+  for (const id of REGION_IDS) {
+    const place = regionPlaces(id).find((p) => p.kind === 'mission' && looseKey(p.en) === looseKey(name));
+    if (place) return { region: id, place };
+  }
+  return undefined;
+}
+
 /** Today's target at a mission, matched loosely ("Viewpoint" / "ViewPoint"). */
 const lootAt = (p: MapPlace) =>
   loot?.missions.find((m) => looseKey(m.mission) === looseKey(p.en))?.loot;
@@ -92,6 +122,16 @@ const lootAt = (p: MapPlace) =>
 const lootName = (word: string) => (lang() === 'zh-tw' ? lootZh(word) ?? word : word);
 const placeName = (p: MapPlace) =>
   p.kind === 'altar' ? (lang() === 'zh-tw' ? p.zh! : p.en) : (lang() === 'zh-tw' ? missionZh(p.en) ?? p.en : p.en);
+const regionName = (id: RegionId) => t(`mapRegion_${id}` as const);
+
+/**
+ * 外地任務 / A main mission the game map marks outside its playable area —
+ * Battle for Brooklyn's three that take place elsewhere.
+ */
+function offSite(p: MapPlace) {
+  const ny = nyRegion(region);
+  return !!ny && p.kind === 'mission' && !inRing([p.lng, p.lat], ny.area);
+}
 
 function popupContent(p: MapPlace) {
   const target = p.kind === 'mission' ? lootAt(p) : undefined;
@@ -105,6 +145,7 @@ function popupContent(p: MapPlace) {
     target ? el('p', { class: 'map-pop-loot' }, [t('mapTodayLoot'), ' ', el('b', { class: lootTone(target) }, [lootName(target)])]) : null,
     p.basedOn ? el('p', { class: 'map-pop-note' }, [fill(t('mapBasedOn'), { b: p.basedOn })]) : null,
     p.precision === 'approx' ? el('p', { class: 'map-pop-note' }, [t('mapApprox')]) : null,
+    offSite(p) ? el('p', { class: 'map-pop-note' }, [t('mapOffMap')]) : null,
     p.kind === 'altar'
       ? el('label', { class: 'map-pop-check' }, [
         el('input', {
@@ -156,10 +197,34 @@ function pinNode(p: MapPlace) {
   return node;
 }
 
+const regionDistricts = () => nyRegion(region)?.districts ?? current.districts;
+const regionArea = () => nyRegion(region)?.area ?? current.area;
+
 function addDistricts() {
   if (!map) return;
-  addAreaLayers(map, current.districts, current.area);
+  addAreaLayers(map, regionDistricts(), regionArea());
   showDistricts();
+}
+
+/** 換地區 / Show another map: its districts, its pins and its bounds. */
+function showRegion(id: RegionId) {
+  region = id;
+  store.set(REGION_KEY, id);
+  history.replaceState(null, '', id === 'dc' ? location.pathname + location.search : `#${id}`);
+  if (!map) return;
+  const ny = nyRegion(id);
+  if (map.getSource('districts')) setAreaData(map, regionDistricts(), regionArea());
+  map.setMaxBounds(null);
+  if (ny) {
+    const [[w, s], [e, n]] = ny.bounds;
+    const padX = (e - w) * 0.6, padY = (n - s) * 0.6;
+    map.fitBounds(ny.bounds, { padding: 30, animate: false, maxZoom: 15.5 });
+    map.setMaxBounds([[w - padX, s - padY], [e + padX, n + padY]]);
+  } else {
+    map.jumpTo({ center: MAP_CENTER, zoom: 13.4 });
+    map.setMaxBounds(MAP_BOUNDS);
+  }
+  placeMarkers();
 }
 
 function showDistricts() {
@@ -171,7 +236,7 @@ function placeMarkers() {
   if (!map) return;
   for (const { marker } of markers.values()) marker.remove();
   markers.clear();
-  for (const p of [...current.strongholds, ...current.missions, ...current.altars]) {
+  for (const p of regionPlaces()) {
     if (!layers[p.kind] || (p.kind === 'altar' && !eventOn())) continue;
     const node = pinNode(p);
     const popup = new maplibregl.Popup({ offset: 14, maxWidth: '260px' });
@@ -219,17 +284,30 @@ function renderPanel(panel: HTMLElement) {
   ]);
 
   const missionsToday = loot?.missions ?? [];
-  const onMap = (name: string) => current.missions.find((p) => looseKey(p.en) === looseKey(name));
+  const ny = nyRegion(region);
+  const count = (kind: PlaceKind) => regionPlaces().filter((p) => p.kind === kind).length;
+  const go = (id: RegionId) => { showRegion(id); renderPanel(panel); };
 
-  panel.replaceChildren(
+  panel.replaceChildren(...[
+    el('section', { class: 'map-card' }, [
+      el('h2', { class: 'col-heading' }, [t('mapRegion')]),
+      el('div', { class: 'map-regions', role: 'group', 'aria-label': t('mapRegion') }, REGION_IDS.map((id) => el('button', {
+        type: 'button', class: `map-region${id === region ? ' is-on' : ''}`, 'aria-pressed': String(id === region),
+        onclick: () => { if (id !== region) go(id); },
+      }, [regionName(id)]))),
+    ]),
     el('section', { class: 'map-card' }, [
       el('h2', { class: 'col-heading' }, [t('mapLayers')]),
-      toggle('district', DISTRICTS.length),
-      toggle('mission', current.missions.length),
-      toggle('stronghold', current.strongholds.length),
-      toggle('altar', ALTARS.length, !eventOn(day)),
+      ...(ny
+        ? [toggle('district', ny.districts.length), toggle('mission', count('mission')), toggle('side', count('side')), toggle('base', count('base'))]
+        : [
+          toggle('district', DISTRICTS.length),
+          toggle('mission', current.missions.length),
+          toggle('stronghold', current.strongholds.length),
+          toggle('altar', ALTARS.length, !eventOn(day)),
+        ]),
     ]),
-    el('section', { class: 'map-card map-altars' }, [
+    ny ? null : el('section', { class: 'map-card map-altars' }, [
       el('h2', { class: 'col-heading' }, [t('mapAltarsTitle')]),
       eventOn(day)
         ? el('div', {}, [
@@ -261,19 +339,30 @@ function renderPanel(panel: HTMLElement) {
       el('h2', { class: 'col-heading' }, [t('mapLootTitle')]),
       missionsToday.length
         ? el('ul', { class: 'map-loot-list' }, missionsToday.map((m) => {
-          const place = onMap(m.mission);
+          const at = findMission(m.mission);
+          const label = lang() === 'zh-tw' ? missionZh(m.mission) ?? m.mission : m.mission;
           return el('li', {}, [
-            place
-              ? el('button', { type: 'button', class: 'linkish', onclick: () => flyTo(place.id) }, [missionZh(m.mission) ?? m.mission])
-              : el('span', { title: t('mapNotOnMap') }, [missionZh(m.mission) ?? m.mission, el('small', {}, [` · ${t('mapNotOnMap')}`])]),
+            at
+              ? el('button', {
+                type: 'button', class: 'linkish',
+                onclick: () => { if (at.region !== region) go(at.region); flyTo(at.place.id); },
+              }, [label, at.region !== region ? el('small', {}, [` · ${regionName(at.region)}`]) : ''])
+              : el('span', { title: t('mapNotOnMap') }, [label, el('small', {}, [` · ${t('mapNotOnMap')}`])]),
             el('b', { class: lootTone(m.loot) }, [lootName(m.loot)]),
           ]);
         }))
         : el('p', { class: 'map-note' }, [t(loot ? 'mapLootNone' : 'detailLoading')]),
     ]),
-    el('p', { class: 'map-note' }, [t('mapApproxAll')]),
-    el('p', { class: 'map-note' }, [el('a', { href: `${import.meta.env.BASE_URL}map-edit/` }, [t('mapEditLink')])]),
-  );
+    ...(ny
+      ? [el('p', { class: 'map-note' }, [
+        t('mapNySource'), ' ',
+        el('a', { href: 'https://shd.gg/d2/map/new-york', target: '_blank', rel: 'noopener' }, ['shd.gg']),
+      ])]
+      : [
+        el('p', { class: 'map-note' }, [t('mapApproxAll')]),
+        el('p', { class: 'map-note' }, [el('a', { href: `${import.meta.env.BASE_URL}map-edit/` }, [t('mapEditLink')])]),
+      ]),
+  ].filter((n): n is HTMLElement => n !== null));
 }
 
 export function renderMapPage(root: HTMLElement) {
@@ -285,9 +374,10 @@ export function renderMapPage(root: HTMLElement) {
     map = createMap(canvas);
     void loadMapOverrides().then((ov) => {
       current = applyOverrides(ov);
-      if (map?.getSource('districts')) setAreaData(map, current.districts, current.area);
+      if (map?.getSource('districts')) setAreaData(map, regionDistricts(), regionArea());
       placeMarkers();
     });
+    if (region !== 'dc') showRegion(region);
     map.on('load', () => { addDistricts(); placeMarkers(); });
     void loadLoot().then((snap) => { loot = snap; placeMarkers(); renderPanel(panel!); });
   }
