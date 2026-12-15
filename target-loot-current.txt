@@ -1,0 +1,25 @@
+Daily Escalation Target Loot
+Date: 2026-12-14
+Rotation: Weekly Escalation Rotation
+
+Missions:
+- Stranded Tanker: Measured Assembly
+- ViewPoint Museum: Gila Guard
+- Jefferson Trade Center: Hana-U Corporation
+- Bank Headquarters: Badger Tuff
+- DCD Headquarters: Urban Lookout
+
+Vendor Caches:
+- Weapons: Pistols
+- Gear: Gloves
+
+Talent Schematics:
+- Shotgun Talent Schematic
+- Body Armor Talent Schematic
+
+Attribute Schematics:
+- Advanced Gear Schematic
+- Experimental Group A Schematic
+
+Last updated: 2026-12-14 09:01
+Source: ProtoTrack.gg
