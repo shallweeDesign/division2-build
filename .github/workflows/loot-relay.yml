@@ -5,15 +5,17 @@
 # `loot-data` branch; the page reads it from raw.githubusercontent.com, which
 # allows any origin (and caches for about 5 minutes).
 #
-# The source updates a minute or two after the 08:00 UTC reset. The extra runs
-# through the day pick up late corrections. A commit is made only when the file
-# changed, so most runs push nothing.
+# The source updates a minute or two after the 08:00 UTC reset. GitHub's
+# scheduler is best-effort: on 2026-12-16 it ran nothing between 04:12 and
+# 13:26 UTC, so the mirror kept yesterday's list all afternoon. Runs every 20
+# minutes, on odd minutes away from the busy top of the hour, so a few dropped
+# runs no longer matter. A commit is made only when the file changed, so most
+# runs push nothing.
 name: Loot relay
 
 on:
   schedule:
-    - cron: '5,15,30 8 * * *'
-    - cron: '0 9-23/2 * * *'
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
 
 permissions:
