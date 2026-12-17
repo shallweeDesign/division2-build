@@ -40,6 +40,20 @@ export const MISSION_ZH: Record<string, string> = {
   'Tidal Basin': '潮汐盆地',
   // New York, so the map lists it as not on the DC map (owner, 2026-12-15).
   'Stranded Tanker': '擱淺油輪',
+  // Ubisoft's zh-TW news pages (2026-12-17): the White Oak intel file, and the
+  // Echoes of Central Park launch post ("在紐約自然史博物館等著名地標完成任務").
+  'Camp White Oak': '白橡木營地',
+  'Natural History Museum of New York': '紐約自然史博物館',
+  // Taiwanese players' Bahamut posts and guides naming them as they appear in
+  // game (2026-12-17). Settlements drop the 聚落 they are written with.
+  'Liberty Island': '自由島',
+  'Wall Street': '華爾街',
+  'The Tombs': '墳墓',
+  'CERA Clinic': '災難應變署診所',
+  'DUMBO Skate Park': '丹波滑板公園',
+  'H5 Refinery': 'H5煉油廠',
+  Haven: '避風港',
+  'The Bridge': '大橋',
 };
 
 /** 補給箱類別 / Vendor cache categories, as the source words them. */

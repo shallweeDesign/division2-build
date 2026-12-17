@@ -139,8 +139,8 @@ describe('loot names', () => {
   });
 
   it('leaves missions in English until the sheet names them', () => {
-    expect(missionZh('Camp White Oak')).toBeUndefined();
-    applyRows([['kind', 'key', 'zh-tw'], ['mission', 'Camp White Oak', '測試譯名']]);
-    expect(missionZh('Camp White Oak')).toBe('測試譯名');
+    expect(missionZh('Pathway Park')).toBeUndefined();
+    applyRows([['kind', 'key', 'zh-tw'], ['mission', 'Pathway Park', '測試譯名']]);
+    expect(missionZh('Pathway Park')).toBe('測試譯名');
   });
 });
