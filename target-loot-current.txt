@@ -1,25 +1,25 @@
 Daily Escalation Target Loot
-Date: 2026-12-17
+Date: 2026-12-18
 Rotation: Weekly Escalation Rotation
 
 Missions:
-- Pathway Park: Tipping Scales
-- Camp White Oak: Hard Wired
-- Grand Washington Hotel: Pistol
-- Jefferson Trade Center: Sokolov Concern
-- Federal Emergency Bunker: Electrique
+- Pathway Park: Habsburg Guard
+- Camp White Oak: Tipping Scales
+- Grand Washington Hotel: Richter & Kaiser GmbH
+- Jefferson Trade Center: Golan Gear Ltd
+- Federal Emergency Bunker: Legatus S.p.A.
 
 Vendor Caches:
 - Weapons: Pistols
 - Gear: Chest Pieces
 
 Talent Schematics:
-- Submachine Gun Talent Schematic
+- Shotgun Talent Schematic
 - Body Armor Talent Schematic
 
 Attribute Schematics:
-- Advanced Gear Schematic
-- Experimental Group B Schematic
+- Advanced Weapon Schematic
+- Experimental Group A Schematic
 
-Last updated: 2026-12-17 09:01
+Last updated: 2026-12-18 09:01
 Source: ProtoTrack.gg
