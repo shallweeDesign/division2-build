@@ -60,6 +60,14 @@ export async function listTabs() {
   return { title: r.properties.title, tabs: r.sheets.map((s) => s.properties) };
 }
 
+/** 新增分頁 / Add an empty tab and return its gid, for `TAB_GIDS`. */
+export async function addTab(title: string): Promise<number> {
+  const r = await call<{ replies: { addSheet: { properties: { sheetId: number } } }[] }>(':batchUpdate', {
+    method: 'POST', body: JSON.stringify({ requests: [{ addSheet: { properties: { title } } }] }),
+  });
+  return r.replies[0]!.addSheet.properties.sheetId;
+}
+
 /**
  * 整頁覆寫 / Replace a tab's contents. Cells go in as if typed, so `=F5&""`
  * stays a formula and a leading apostrophe keeps `+10%` as text.

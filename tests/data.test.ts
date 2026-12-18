@@ -8,6 +8,7 @@ import { TALENT_TEXT_ZH, TALENT_ZH, talentZh } from '../src/i18n/talents.ts';
 import { GEAR_LAYOUT, WEAPON_MOD_CATEGORIES } from '../src/model/types.ts';
 import { ITEM_ZH } from '../src/i18n/names.ts';
 import { applyRows, applyTables, loadOverrides, parseCsv } from '../src/i18n/overrides.ts';
+import { MISSION_ZH, missionZh } from '../src/i18n/loot.ts';
 import { SKILL_ZH } from '../src/i18n/skills.ts';
 const tItemName = (n: string) => ITEM_ZH[n] ?? n;
 import { readFileSync } from 'node:fs';
@@ -462,6 +463,13 @@ describe('sheet overrides', () => {
     expect(SKILL_ZH['Shock Trap']).toBe('測試電擊陷阱');
     delete SKILL_ZH['Trap'];
     delete SKILL_ZH['Shock Trap'];
+  });
+
+  it('reads mission names from the missions tab, ignoring the map and kind columns', () => {
+    applyTables([parseCsv('地圖 map,類型 kind,任務 mission,任務中文 mission-zh\n紐約,主線,Pathway Park,測試公園\n紐約,支線,Pier 26,\n')]);
+    expect(missionZh('Pathway Park')).toBe('測試公園');
+    expect(missionZh('Pier 26')).toBeUndefined();
+    delete MISSION_ZH['Pathway Park'];
   });
 
   it('lets an edit win over the rows still carrying the old name', () => {

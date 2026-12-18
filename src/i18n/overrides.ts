@@ -28,13 +28,13 @@ import { LOOT_ALIAS } from '../model/loot-vocab.ts';
 
 /**
  * 試算表網址 / The published sheet (`File → Share → Publish to web`), and the
- * tabs read from it: 武器, 裝備, 可選天賦, 技能, by their `gid`. The original flat
+ * tabs read from it: 武器, 裝備, 可選天賦, 技能, 任務, by their `gid`. The original flat
  * `kind | key | zh-tw` tab was replaced by 武器 and is no longer read.
  * Empty `TAB_GIDS` disables the overlay entirely, which is the state to leave
  * it in if the sheet ever goes away.
  */
 export const SHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT90rli4ZWC-uiz9b5vP5qBQr7A0nPfPf_uTtPLi0NxEpMgvPQLZlJ5BtvqS582pFZLgtBB2cvTGFcG/pub';
-export const TAB_GIDS = ['0', '1776046889', '868500504', '56059846'];
+export const TAB_GIDS = ['0', '1776046889', '868500504', '56059846', '503459079'];
 export const TAB_URLS = TAB_GIDS.map((gid) => `${SHEET_URL}?gid=${gid}&single=true&output=csv`);
 
 /** 放棄等待的時間 / Give up after this; the baked names are already on screen. */
@@ -99,6 +99,7 @@ const TAB_COLUMNS: [source: string, zh: string, target: Record<string, string>][
   ['talent', 'text-zh', TALENT_TEXT_ZH],
   ['skill', 'skill-zh', SKILL_ZH],
   ['variant', 'variant-zh', SKILL_ZH],
+  ['mission', 'mission-zh', MISSION_ZH],
 ];
 
 interface Candidate { target: Record<string, string>; key: string; zh: string }
