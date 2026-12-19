@@ -8,7 +8,8 @@
  * The base map and the district layers live in `map-base.ts`. The pins are
  * plain DOM markers — there are only a few dozen. Positions are the built-in
  * ones with the owner's corrections from the position editor laid on top
- * (`data/map/overrides.ts`), fetched without the Firebase SDK.
+ * (D.C. places and the Polarizers, `data/map/overrides.ts`), fetched without
+ * the Firebase SDK.
  *
  * Event spots (altars, Polarizers) are ticked per day — they respawn at the
  * 08:00 UTC reset — in the player's data under that day's date, so
@@ -23,7 +24,7 @@ import type { LootSnapshot } from '../model/loot.ts';
 import { ALTARS, DISTRICTS, MAP_BOUNDS, MAP_CENTER, RED_MOON, inRing } from '../data/map/places.ts';
 import type { MapPlace, PlaceKind } from '../data/map/places.ts';
 import { NY_REGIONS } from '../data/map/new-york.ts';
-import { POLARIZERS, POLAR_LIGHT } from '../data/map/polar-light.ts';
+import { POLAR_LIGHT } from '../data/map/polar-light.ts';
 import type { NyRegion, NyRegionId } from '../data/map/new-york.ts';
 import { applyOverrides, emptyOverrides, loadMapOverrides } from '../data/map/overrides.ts';
 import { DISTRICT_LAYERS, addAreaLayers, createMap, maplibregl, setAreaData } from './map-base.ts';
@@ -109,7 +110,7 @@ const EVENTS: DailyEvent[] = [
   },
   {
     kind: 'polarizer', region: 'manhattan', start: POLAR_LIGHT.start, end: POLAR_LIGHT.end,
-    places: () => POLARIZERS, prefix: 'polar-light:',
+    places: () => current.polarizers, prefix: 'polar-light:',
     text: { title: 'mapPolarTitle', progress: 'mapPolarProgress', done: 'mapPolarDone', off: 'mapPolarOff', source: 'mapPolarSource' },
     links: [
       { label: 'cixgaming', url: POLAR_LIGHT.guide },
@@ -412,10 +413,14 @@ function renderPanel(panel: HTMLElement) {
         : el('p', { class: 'map-note' }, [t(loot ? 'mapLootNone' : 'detailLoading')]),
     ]),
     ...(ny
-      ? [el('p', { class: 'map-note' }, [
-        t('mapNySource'), ' ',
-        el('a', { href: 'https://shd.gg/d2/map/new-york', target: '_blank', rel: 'noopener' }, ['shd.gg']),
-      ])]
+      ? [
+        el('p', { class: 'map-note' }, [
+          t('mapNySource'), ' ',
+          el('a', { href: 'https://shd.gg/d2/map/new-york', target: '_blank', rel: 'noopener' }, ['shd.gg']),
+        ]),
+        // The Polarizers can be moved in the editor; the rest of New York is the game's own data.
+        event ? el('p', { class: 'map-note' }, [el('a', { href: `${import.meta.env.BASE_URL}map-edit/#${region}` }, [t('mapEditLink')])]) : null,
+      ]
       : [
         el('p', { class: 'map-note' }, [t('mapApproxAll')]),
         el('p', { class: 'map-note' }, [el('a', { href: `${import.meta.env.BASE_URL}map-edit/` }, [t('mapEditLink')])]),

@@ -298,6 +298,11 @@ export const UI = {
     en: 'Use the toolbar on the map: Move (drag corners or pins; a corner dropped near another snaps to it), Add (click a line or a "+"), Delete (click a corner). Shared corners change in every district.',
   },
   mapEditAddCorner: { 'zh-tw': '拖曳以新增轉角', en: 'Drag to add a corner' },
+  mapEditRegionPolar: { 'zh-tw': '紐約（極光冰雪密藏）', en: 'New York (Polarizers)' },
+  mapEditHelpPolar: {
+    'zh-tw': '拖曳冰雪密藏的圖釘到正確位置，按「儲存到雲端」。分區線取自遊戲地圖資料，這裡不能改。',
+    en: "Drag a Polarizer pin to where it really is, then save. The district lines are the game map's own and can't be edited here.",
+  },
   mapEditDblDelete: { 'zh-tw': '雙擊刪除這個轉角', en: 'Double-click to delete this corner' },
   mapEditMinCorners: { 'zh-tw': '每個區域至少要保留 3 個轉角。', en: 'Each area needs at least 3 corners.' },
   mapToolMove: { 'zh-tw': '移動錨點', en: 'Move' },

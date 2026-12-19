@@ -6,14 +6,19 @@
  * handle: they were drawn from the same street lines, so moving a corner
  * moves it in every ring that has it, and borders stay shared.
  *
+ * The New York map (`#manhattan`) has the Polar Light Polarizers to drag;
+ * its districts are the game map's own, so they are shown but not editable.
+ *
  * Saving needs the owner's Google account (`firestore.rules`). Anyone else
  * can drag, but the save comes back "permission denied"; signed in, the panel
  * shows the account's uid and the rule that would let it write.
  */
 import { t } from '../i18n/index.ts';
 import { missionZh } from '../i18n/loot.ts';
-import { ALTARS, DISTRICTS, GAME_AREA, MISSIONS, STRONGHOLDS } from '../data/map/places.ts';
+import { ALTARS, DISTRICTS, GAME_AREA, MAP_BOUNDS, MAP_CENTER, MISSIONS, STRONGHOLDS } from '../data/map/places.ts';
 import type { MapPlace } from '../data/map/places.ts';
+import { NY_REGIONS } from '../data/map/new-york.ts';
+import { POLARIZERS } from '../data/map/polar-light.ts';
 import {
   AREA_KEY, applyOverrides, emptyOverrides, encodeOverrides, loadMapOverrides,
 } from '../data/map/overrides.ts';
@@ -26,7 +31,7 @@ import { el } from './dom.ts';
 const fill = (s: string, vars: Record<string, string>) =>
   s.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
 
-const DEFAULT_PINS = new Map([...MISSIONS, ...STRONGHOLDS, ...ALTARS].map((p) => [p.id, [p.lng, p.lat] as LngLat]));
+const DEFAULT_PINS = new Map([...MISSIONS, ...STRONGHOLDS, ...ALTARS, ...POLARIZERS].map((p) => [p.id, [p.lng, p.lat] as LngLat]));
 const DEFAULT_RINGS = new Map<string, LngLat[]>([...DISTRICTS.map((d) => [d.name, d.ring] as [string, LngLat[]]), [AREA_KEY, GAME_AREA]]);
 
 const same = (a: LngLat, b: LngLat) => Math.abs(a[0] - b[0]) < 1e-7 && Math.abs(a[1] - b[1]) < 1e-7;
@@ -96,10 +101,21 @@ const SNAP_PX = 12;
 /** "Merge nearby corners" joins corners closer than this on the ground. */
 const MERGE_M = 12;
 
-const places: MapPlace[] = [...STRONGHOLDS, ...MISSIONS, ...ALTARS];
+/** 地圖 / Which map is being edited: D.C., or New York for the Polarizers. */
+type EditRegion = 'dc' | 'manhattan';
+const MANHATTAN = NY_REGIONS.find((r) => r.id === 'manhattan')!;
+let region: EditRegion = location.hash === '#manhattan' ? 'manhattan' : 'dc';
+const isDc = () => region === 'dc';
+
+const REGION_PLACES: Record<EditRegion, MapPlace[]> = {
+  dc: [...STRONGHOLDS, ...MISSIONS, ...ALTARS],
+  manhattan: POLARIZERS,
+};
+const allPlaces = [...REGION_PLACES.dc, ...REGION_PLACES.manhattan];
+const isSpot = (p: MapPlace) => p.kind === 'altar' || p.kind === 'polarizer';
 const nameOf = (id: string) => {
-  const p = places.find((x) => x.id === id);
-  if (p) return p.kind === 'altar' ? p.zh! : missionZh(p.en) ?? p.en;
+  const p = allPlaces.find((x) => x.id === id);
+  if (p) return isSpot(p) ? p.zh! : missionZh(p.en) ?? p.en;
   return id === AREA_KEY ? t('mapEditArea') : id;
 };
 
@@ -123,6 +139,7 @@ const unsaved = () => [
 
 function redrawAreas() {
   if (!map) return;
+  if (!isDc()) { setAreaData(map, MANHATTAN.districts, MANHATTAN.area); return; }
   const districts = DISTRICTS.map((d) => ({ ...d, ring: rings.get(d.name)! }));
   setAreaData(map, districts, rings.get(AREA_KEY)!);
 }
@@ -134,11 +151,11 @@ function placePins() {
   if (!map) return;
   for (const m of pinMarkers.values()) m.remove();
   pinMarkers.clear();
-  for (const p of places) {
+  for (const p of REGION_PLACES[region]) {
     const node = el('div', {
       class: `map-pin kind-${p.kind}${selected === p.id ? ' selected' : ''}`,
       title: nameOf(p.id),
-    }, [p.kind === 'altar' ? p.id.slice('altar-'.length) : '']);
+    }, [isSpot(p) ? p.id.slice(p.id.lastIndexOf('-') + 1) : '']);
     const m = new maplibregl.Marker({ element: node, draggable: tool === 'move' }).setLngLat(pins.get(p.id)!).addTo(map);
     m.on('dragstart', () => { record(); selected = p.id; renderPanel(); });
     m.on('drag', () => { const ll = m.getLngLat(); pins.set(p.id, [ll.lng, ll.lat]); renderPanel(); });
@@ -208,6 +225,7 @@ function placeVertices() {
   if (!map) return;
   for (const m of vertexMarkers) m.remove();
   vertexMarkers.length = 0;
+  if (!isDc()) return;
 
   const groups: { at: LngLat; refs: Ref[] }[] = [];
   edges = [];
@@ -316,7 +334,7 @@ function placeVertices() {
 
 /** With the add tool, a click within a few pixels of a line adds a corner there. */
 function addOnLine(at: maplibregl.LngLat) {
-  if (!map || tool !== 'add') return;
+  if (!map || tool !== 'add' || !isDc()) return;
   const c = map.project(at);
   let best: { e: (typeof edges)[number]; p: LngLat; d: number } | null = null;
   for (const e of edges) {
@@ -360,10 +378,11 @@ function renderToolbar() {
     type: 'button', class: `map-tool${tool === id ? ' active' : ''}`, title: label, 'aria-pressed': tool === id ? 'true' : 'false',
     onclick: () => { tool = id; placePins(); placeVertices(); renderToolbar(); },
   }, [el('span', { class: 'map-tool-icon', 'aria-hidden': 'true' }, [icon]), label]);
+  // New York has only pins to move: no corners to add, delete or merge.
+  if (!isDc()) tool = 'move';
   toolbar.replaceChildren(
     btn('move', '✥', t('mapToolMove')),
-    btn('add', '+', t('mapToolAdd')),
-    btn('delete', '×', t('mapToolDelete')),
+    ...(isDc() ? [btn('add', '+', t('mapToolAdd')), btn('delete', '×', t('mapToolDelete'))] : []),
     el('span', { class: 'map-tool-sep' }),
     el('button', {
       type: 'button', class: 'map-tool', disabled: !past.length, title: `${t('mapToolUndo')} (⌘Z / Ctrl+Z)`, onclick: undo,
@@ -371,10 +390,12 @@ function renderToolbar() {
     el('button', {
       type: 'button', class: 'map-tool', disabled: !future.length, title: `${t('mapToolRedo')} (⇧⌘Z / Ctrl+Y)`, onclick: redo,
     }, [el('span', { class: 'map-tool-icon', 'aria-hidden': 'true' }, ['↷']), t('mapToolRedo')]),
-    el('span', { class: 'map-tool-sep' }),
-    el('button', { type: 'button', class: 'map-tool', title: fill(t('mapToolMergeHint'), { m: String(MERGE_M) }), onclick: mergeAll }, [
-      el('span', { class: 'map-tool-icon', 'aria-hidden': 'true' }, ['⊕']), t('mapToolMerge'),
-    ]),
+    ...(isDc() ? [
+      el('span', { class: 'map-tool-sep' }),
+      el('button', { type: 'button', class: 'map-tool', title: fill(t('mapToolMergeHint'), { m: String(MERGE_M) }), onclick: mergeAll }, [
+        el('span', { class: 'map-tool-icon', 'aria-hidden': 'true' }, ['⊕']), t('mapToolMerge'),
+      ]),
+    ] : []),
   );
   toolbar.dataset.tool = tool;
 }
@@ -382,7 +403,7 @@ function renderToolbar() {
 function loadFrom(ov: MapOverrides) {
   past = []; future = [];
   const cur = applyOverrides(ov);
-  pins = new Map([...cur.strongholds, ...cur.missions, ...cur.altars].map((p) => [p.id, [p.lng, p.lat] as LngLat]));
+  pins = new Map([...cur.strongholds, ...cur.missions, ...cur.altars, ...cur.polarizers].map((p) => [p.id, [p.lng, p.lat] as LngLat]));
   rings = new Map<string, LngLat[]>([...cur.districts.map((d) => [d.name, d.ring.map((p) => [...p] as LngLat)] as [string, LngLat[]]), [AREA_KEY, cur.area.map((p) => [...p] as LngLat)]]);
   savedPins = new Map(pins);
   savedRings = copyRings(rings);
@@ -425,8 +446,15 @@ function renderPanel() {
 
   panel.replaceChildren(
     el('section', { class: 'map-card' }, [
+      el('h2', { class: 'col-heading' }, [t('mapRegion')]),
+      el('div', { class: 'map-regions', role: 'group', 'aria-label': t('mapRegion') }, (['dc', 'manhattan'] as EditRegion[]).map((id) => el('button', {
+        type: 'button', class: `map-region${id === region ? ' is-on' : ''}`, 'aria-pressed': String(id === region),
+        onclick: () => { if (id !== region) showRegion(id); },
+      }, [t(id === 'dc' ? 'mapRegion_dc' : 'mapEditRegionPolar')]))),
+    ]),
+    el('section', { class: 'map-card' }, [
       el('h2', { class: 'col-heading' }, [t('mapEditTitle')]),
-      el('p', { class: 'map-note' }, [t('mapEditHelp')]),
+      el('p', { class: 'map-note' }, [t(isDc() ? 'mapEditHelp' : 'mapEditHelpPolar')]),
       sel
         ? el('p', { class: 'map-edit-sel' }, [
           el('strong', {}, [nameOf(sel)]),
@@ -480,9 +508,32 @@ function renderPanel() {
       ])
       : el('p', { class: 'map-note' }, [t('mapEditNeedSignIn')]),
     el('p', { class: 'map-note' }, [
-      el('a', { href: `${import.meta.env.BASE_URL}map/` }, [t('mapEditBack')]),
+      el('a', { href: `${import.meta.env.BASE_URL}map/${isDc() ? '' : '#manhattan'}` }, [t('mapEditBack')]),
     ]),
   );
+}
+
+/** 換地圖 / Edit the other map: its districts, its pins and its bounds. */
+function showRegion(id: EditRegion) {
+  region = id;
+  selected = '';
+  history.replaceState(null, '', id === 'dc' ? location.pathname + location.search : '#manhattan');
+  if (map) {
+    map.setMaxBounds(null);
+    if (isDc()) {
+      map.jumpTo({ center: MAP_CENTER, zoom: 13.4 });
+      map.setMaxBounds(MAP_BOUNDS);
+    } else {
+      const [[w, s], [e, n]] = MANHATTAN.bounds;
+      const padX = (e - w) * 0.6, padY = (n - s) * 0.6;
+      map.fitBounds(MANHATTAN.bounds, { padding: 30, animate: false, maxZoom: 15.5 });
+      map.setMaxBounds([[w - padX, s - padY], [e + padX, n + padY]]);
+    }
+    if (map.getSource('districts')) redrawAreas();
+  }
+  placePins();
+  placeVertices();
+  renderPanel();
 }
 
 export function renderMapEditor(root: HTMLElement) {
@@ -497,6 +548,7 @@ export function renderMapEditor(root: HTMLElement) {
     map.doubleClickZoom.disable(); // double-click deletes a corner here
     map.on('load', () => {
       addAreaLayers(map!, DISTRICTS, GAME_AREA);
+      if (!isDc()) showRegion(region);
       placePins();
       placeVertices();
       void loadMapOverrides().then(loadFrom);

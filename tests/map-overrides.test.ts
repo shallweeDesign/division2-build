@@ -44,3 +44,15 @@ describe('map overrides', () => {
     expect(cur.area).toBe(GAME_AREA);
   });
 });
+
+describe('Polarizer corrections', () => {
+  it('keeps a Polarizer moved within Manhattan and drops one dragged off to D.C.', () => {
+    const ov = normalizeOverrides({ pins: { 'polarizer-3': [-74.0166, 40.7051], 'polarizer-4': [-77.05, 38.9] } });
+    expect(ov.pins).toEqual({ 'polarizer-3': [-74.0166, 40.7051] });
+    expect(applyOverrides(ov).polarizers[2]).toMatchObject({ id: 'polarizer-3', lng: -74.0166, lat: 40.7051 });
+  });
+
+  it('still keeps D.C. pins inside D.C. only', () => {
+    expect(normalizeOverrides({ pins: { 'altar-1': [-74.0166, 40.7051] } }).pins).toEqual({});
+  });
+});

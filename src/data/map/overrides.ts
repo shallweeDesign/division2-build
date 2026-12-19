@@ -8,12 +8,14 @@
  * only the site owner's account may write it (`firestore.rules`).
  *
  * Stored shape (Firestore cannot nest arrays, so rings are flattened):
- *   pins:  { <place id>: [lng, lat] }
+ *   pins:  { <place id>: [lng, lat] }   (D.C. places, and the New York Polarizers)
  *   rings: { <district name> | "__area": [lng, lat, lng, lat, …] }  (closed)
  */
 import { FIREBASE_CONFIG } from '../../cloud/config.ts';
 import { ALTARS, DISTRICTS, GAME_AREA, MAP_BOUNDS, MISSIONS, STRONGHOLDS } from './places.ts';
 import type { District, MapPlace } from './places.ts';
+import { NY_REGIONS } from './new-york.ts';
+import { POLARIZERS } from './polar-light.ts';
 
 export type LngLat = [number, number];
 export const AREA_KEY = '__area';
@@ -25,17 +27,29 @@ export interface MapOverrides {
 
 export const emptyOverrides = (): MapOverrides => ({ pins: {}, rings: {} });
 
-const PLACE_IDS = new Set([...MISSIONS, ...STRONGHOLDS, ...ALTARS].map((p) => p.id));
+type Bounds = [[number, number], [number, number]];
+
+/** Manhattan's districts with a margin, for the Polarizers (New York pins). */
+const MANHATTAN_BOUNDS: Bounds = (() => {
+  const [[w, s], [e, n]] = NY_REGIONS.find((r) => r.id === 'manhattan')!.bounds;
+  return [[w - 0.01, s - 0.01], [e + 0.01, n + 0.01]];
+})();
+
+/** 可修正的圖釘 / Every movable pin, with the box it must stay in. */
+const PIN_BOUNDS = new Map<string, Bounds>([
+  ...[...MISSIONS, ...STRONGHOLDS, ...ALTARS].map((p) => [p.id, MAP_BOUNDS] as [string, Bounds]),
+  ...POLARIZERS.map((p) => [p.id, MANHATTAN_BOUNDS] as [string, Bounds]),
+]);
 const RING_KEYS = new Set([...DISTRICTS.map((d) => d.name), AREA_KEY]);
 
 /** Inside the map's pan bounds; anything else is a typo or a mis-drag. */
-const inBounds = ([lng, lat]: LngLat) =>
+const inBounds = ([lng, lat]: LngLat, b: Bounds = MAP_BOUNDS) =>
   Number.isFinite(lng) && Number.isFinite(lat)
-  && lng >= MAP_BOUNDS[0][0] && lng <= MAP_BOUNDS[1][0] && lat >= MAP_BOUNDS[0][1] && lat <= MAP_BOUNDS[1][1];
+  && lng >= b[0][0] && lng <= b[1][0] && lat >= b[0][1] && lat <= b[1][1];
 
 const round = (n: number) => Math.round(n * 1e6) / 1e6;
-const point = (v: unknown): LngLat | null =>
-  Array.isArray(v) && v.length === 2 && inBounds([Number(v[0]), Number(v[1])]) ? [round(Number(v[0])), round(Number(v[1]))] : null;
+const point = (v: unknown, b: Bounds = MAP_BOUNDS): LngLat | null =>
+  Array.isArray(v) && v.length === 2 && inBounds([Number(v[0]), Number(v[1])], b) ? [round(Number(v[0])), round(Number(v[1]))] : null;
 
 /**
  * 正規化 / Keep only known ids, points inside the bounds and closed rings of
@@ -45,15 +59,16 @@ export function normalizeOverrides(raw: unknown): MapOverrides {
   const out = emptyOverrides();
   const r = (raw ?? {}) as { pins?: Record<string, unknown>; rings?: Record<string, unknown> };
   for (const [id, v] of Object.entries(r.pins ?? {})) {
-    const p = point(v);
-    if (p && PLACE_IDS.has(id)) out.pins[id] = p;
+    const b = PIN_BOUNDS.get(id);
+    const p = b && point(v, b);
+    if (p) out.pins[id] = p;
   }
   for (const [key, v] of Object.entries(r.rings ?? {})) {
     if (!RING_KEYS.has(key) || !Array.isArray(v)) continue;
     const pairs: unknown[] = typeof v[0] === 'number'
       ? Array.from({ length: Math.floor(v.length / 2) }, (_, i) => [v[2 * i], v[2 * i + 1]])
       : v;
-    const ring = pairs.map(point);
+    const ring = pairs.map((x) => point(x));
     if (ring.length < 4 || ring.some((p) => !p)) continue;
     const pts = ring as LngLat[];
     if (pts[0]![0] !== pts[pts.length - 1]![0] || pts[0]![1] !== pts[pts.length - 1]![1]) continue;
@@ -78,6 +93,7 @@ export function applyOverrides(ov: MapOverrides) {
     missions: MISSIONS.map(move),
     strongholds: STRONGHOLDS.map(move),
     altars: ALTARS.map(move),
+    polarizers: POLARIZERS.map(move),
     districts: DISTRICTS.map((d): District => (ov.rings[d.name] ? { ...d, ring: ov.rings[d.name]! } : d)),
     area: ov.rings[AREA_KEY] ?? GAME_AREA,
   };
