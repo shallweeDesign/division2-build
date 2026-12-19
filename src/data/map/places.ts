@@ -11,8 +11,8 @@
  * names stay English on purpose, as on the loot page (`MISSION_ZH`).
  */
 
-/** `side` and `base` (settlements and safe houses) are on the New York maps only. */
-export type PlaceKind = 'mission' | 'stronghold' | 'altar' | 'side' | 'base';
+/** `side`, `base` (settlements and safe houses) and `polarizer` are on the New York maps only. */
+export type PlaceKind = 'mission' | 'stronghold' | 'altar' | 'side' | 'base' | 'polarizer';
 export type Precision = 'exact' | 'approx';
 
 export interface MapPlace {

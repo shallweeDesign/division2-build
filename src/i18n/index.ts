@@ -8,7 +8,7 @@ import { updateUserData, userData } from '../cloud/user-data.ts';
 
 export type Lang = 'zh-tw' | 'en';
 
-const UI = {
+export const UI = {
   title: { 'zh-tw': '全境封鎖2 配裝工具', en: 'The Division 2 Build Planner' },
   gear: { 'zh-tw': '裝備', en: 'Gear' },
   stats: { 'zh-tw': '屬性總覽', en: 'Stats' },
@@ -249,11 +249,13 @@ const UI = {
   mapLayer_altar: { 'zh-tw': '血月祭壇', en: 'Red Moon altars' },
   mapLayer_side: { 'zh-tw': '支線任務', en: 'Side missions' },
   mapLayer_base: { 'zh-tw': '聚落與安全屋', en: 'Settlements and safe houses' },
+  mapLayer_polarizer: { 'zh-tw': '極光冰雪密藏', en: 'Polar Light Polarizers' },
   mapKind_mission: { 'zh-tw': '主線任務', en: 'Main mission' },
   mapKind_stronghold: { 'zh-tw': '據點', en: 'Stronghold' },
   mapKind_altar: { 'zh-tw': '血月祭壇', en: 'Red Moon altar' },
   mapKind_side: { 'zh-tw': '支線任務', en: 'Side mission' },
   mapKind_base: { 'zh-tw': '聚落／安全屋', en: 'Settlement / safe house' },
+  mapKind_polarizer: { 'zh-tw': '冰雪密藏', en: 'Polarizer' },
   mapTodayLoot: { 'zh-tw': '今日目標戰利品：', en: 'Targeted loot today:' },
   mapBasedOn: { 'zh-tw': '原型：{b}', en: 'Modelled on {b}' },
   mapApprox: { 'zh-tw': '約略位置，可能差一兩個街區。', en: 'Approximate — may be a block or two out.' },
@@ -273,6 +275,15 @@ const UI = {
   mapEventOff: { 'zh-tw': '血月活動期間 {a} ～ {b}，目前不在活動中。', en: 'The Red Moon event runs {a} to {b}; it is not on now.' },
   mapAltarSource: { 'zh-tw': '編號與區域依據', en: 'Numbers and districts from' },
   mapAltarVideo: { 'zh-tw': '灰帽特工影片', en: 'Gray Hat Agent video' },
+  mapPolarTitle: { 'zh-tw': '極光冰雪密藏（今日）', en: 'Polar Light Polarizers (today)' },
+  mapPolarProgress: { 'zh-tw': '已關閉 {n} / {total}', en: '{n} / {total} switched off' },
+  mapPolarDone: { 'zh-tw': '今天已關閉', en: 'Switched off today' },
+  mapPolarOff: { 'zh-tw': '極光活動期間 {a} ～ {b}，目前不在活動中。', en: 'The Polar Light event runs {a} to {b}; it is not on now.' },
+  mapPolarSource: {
+    'zh-tw': '編號、區域與座標依據（位置依遊戲座標換算，約略誤差數十公尺）',
+    en: 'Numbers, districts and coordinates from (placed from in-game coordinates, a few tens of metres out)',
+  },
+  mapPolarVideo: { 'zh-tw': '中文影片攻略', en: 'Video guide (Chinese)' },
   mapLootTitle: { 'zh-tw': '今日目標戰利品', en: 'Targeted loot today' },
   mapLootNone: { 'zh-tw': '目前沒有資料。', en: 'Nothing listed right now.' },
   mapNotOnMap: { 'zh-tw': '不在地圖上', en: 'Not on the maps' },

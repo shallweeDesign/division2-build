@@ -142,11 +142,18 @@ export interface NyRegion {
 
 const round = (n: number) => Math.round(n * 1e6) / 1e6;
 
+const project = (a: Affine, x: number, y: number): [number, number] => [
+  round(a.lng[0] * x + a.lng[1] * y + a.lng[2]),
+  round(a.lat[0] * x + a.lat[1] * y + a.lat[2]),
+];
+
+/** 像素 → 經緯度 / A point in a region's game-map pixels, as [lng, lat]. */
+export function nyLngLat(id: NyRegionId, x: number, y: number): [number, number] {
+  return project(RAW.find((r) => r.id === id)!.affine, x, y);
+}
+
 function build(r: RawRegion): NyRegion {
-  const at = (x: number, y: number): [number, number] => [
-    round(r.affine.lng[0] * x + r.affine.lng[1] * y + r.affine.lng[2]),
-    round(r.affine.lat[0] * x + r.affine.lat[1] * y + r.affine.lat[2]),
-  ];
+  const at = (x: number, y: number) => project(r.affine, x, y);
   const districts: District[] = r.zones.map((z) => {
     const ring = Array.from({ length: z.ring.length / 2 }, (_, i) => at(z.ring[2 * i]!, z.ring[2 * i + 1]!));
     return { name: z.name, ring: [...ring, ring[0]!] };
