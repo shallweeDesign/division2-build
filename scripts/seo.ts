@@ -56,6 +56,12 @@ export const PAGES: Page[] = [
     summary: '武器、防具、技能專精 1–30 級所需材料計算，升級原型前必看。',
   },
   {
+    path: 'schematics/',
+    title: '原型設計圖 · 全境封鎖2 / The Division 2 Prototype Schematics',
+    description: '全境封鎖2 原型屬性設計圖來源（TU31）：各設計圖補給箱價格、掉落機率、需求專精等級、PvE／PvP 數值，以及任務、掠奪戰與守護者掉落，可搜尋。The Division 2 Prototype attribute schematic sources, values and drops.',
+    summary: '原型設計圖補給箱、掉落機率、專精需求與 PvE／PvP 數值，可搜尋。',
+  },
+  {
     path: 'blueprints/',
     title: '報復行動設計圖 · 全境封鎖2 / The Division 2 Retaliation Blueprints',
     description: '全境封鎖2 報復行動（Retaliation）設計圖掉落：六大派系殺戮小隊與完成獎勵的奇特設計圖，可搜尋。The Division 2 Retaliation exotic blueprint drops by faction.',
