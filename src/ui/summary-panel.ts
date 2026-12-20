@@ -69,7 +69,7 @@ export function renderSummaryPanel(root: HTMLElement, data: GameData) {
         ? el('ul', { class: 'talent-list' }, talents.map((tl) =>
             el('li', {}, [
               el('div', { class: 'talent-head' }, [
-                el('strong', {}, [tTalent(tl.name)]),
+                el('strong', {}, [tTalent(tl.name), tl.counted ? el('small', { class: 'talent-counted' }, [t('talentCounted')]) : null]),
                 el('span', { class: 'talent-source' }, [tSet(tl.source)]),
               ]),
               tl.description
@@ -77,6 +77,7 @@ export function renderSummaryPanel(root: HTMLElement, data: GameData) {
                 : el('p', { class: 'talent-desc muted' }, [t('noTalentText')]),
             ])))
         : el('p', { class: 'muted' }, [t('noTalents')]),
+      talents.length ? el('p', { class: 'muted talent-note' }, [t('talentNote')]) : null,
     ]),
   );
 

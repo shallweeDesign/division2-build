@@ -95,6 +95,7 @@ button.ghost {
   margin: 0 0 .1rem; font-size: .78rem; color: $muted;
   font-variant-numeric: tabular-nums;
 }
+.weapon-talent-boost { margin: -.2rem 0 .6rem; color: $accent; font-size: .82rem; }
 
 .row-mod select { font-size: .82rem; }
 
@@ -275,6 +276,8 @@ select, input[type="number"] {
 
   .talent-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
   .talent-source { color: $muted; font-size: .78rem; text-align: right; }
+  .talent-counted { margin-left: .4rem; color: $accent; font-size: .74rem; font-weight: 600; }
+  .talent-note { margin-top: .6rem; font-size: .8rem; }
   .talent-desc { margin: .2rem 0 0; font-size: .84rem; line-height: 1.5; color: $text; }
   .talent-desc.muted { color: $muted; font-style: italic; }
 }

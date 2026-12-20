@@ -14,7 +14,8 @@ import { WEAPON_SLOTS } from '../model/types.ts';
 import { computeWeapon } from '../model/calc/index.ts';
 import { HEADSHOT_CRIT, weaponDamage } from '../model/calc/damage.ts';
 import type { DamageNumbers, DpsNumbers } from '../model/calc/damage.ts';
-import { t, tWeapon, tWeaponSlot } from '../i18n/index.ts';
+import { t, tStat, tTalent, tWeapon, tWeaponSlot } from '../i18n/index.ts';
+import { TALENT_EFFECTS } from '../data/talent-effects.ts';
 import { build, update } from './store.ts';
 import { clear, el } from './dom.ts';
 
@@ -93,6 +94,12 @@ export function renderDamagePanel(root: HTMLElement, data: GameData) {
   ]);
 
   const w = totals.weapon;
+  // An always-on talent is already in these numbers; say what it added.
+  const statName = new Map(data.stats.map((s) => [s.id, s.name]));
+  const boosts = totals.talent?.counted
+    ? (TALENT_EFFECTS[totals.talent.name] ?? []).map((e) =>
+        `${tStat(e.statId, statName.get(e.statId) ?? e.statId)} ${e.value.n > 0 ? '+' : ''}${e.value.n}%`)
+    : [];
   root.append(el('section', { class: 'panel damage' }, [
     el('h2', {}, [t('damage')]),
     tabs,
@@ -100,6 +107,9 @@ export function renderDamagePanel(root: HTMLElement, data: GameData) {
       [tWeapon(w.name), w.rpm !== null ? `${w.rpm} RPM` : null,
        w.magSize !== null ? `${t('magazine')} ${w.magSize}` : null].filter(Boolean).join('　'),
     ]),
+    boosts.length
+      ? el('p', { class: 'weapon-talent-boost' }, [`${t('talentBoost')}${tTalent(totals.talent!.name)}：${boosts.join('、')}`])
+      : null,
 
     el('h3', {}, [t('dpsOverview')]),
     dpsRow(t('baseOnly'), dmg.base.dps, true),

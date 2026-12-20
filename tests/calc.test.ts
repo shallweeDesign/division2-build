@@ -12,6 +12,7 @@ import { resolveRecommended } from '../src/model/calc/recommend.ts';
 import { RECOMMENDED } from '../src/data/recommended.ts';
 import { HEADSHOT_CRIT, typeDamageStat, weaponDamage } from '../src/model/calc/damage.ts';
 import { computeSkills, SKILL_SPECIFIC, SKILL_STAT_IDS } from '../src/model/calc/skills.ts';
+import { TALENT_EFFECTS } from '../src/data/talent-effects.ts';
 
 const data: GameData = JSON.parse(readFileSync(new URL('../src/data/generated/game-data.json', import.meta.url), 'utf8'));
 const attrs = attributeIndex(data);
@@ -382,6 +383,58 @@ describe('talents', () => {
 
     const names = computeBuild(data, b).talents.map((t) => t.name);
     expect(names.filter((n) => n === talent.name)).toHaveLength(1);
+  });
+
+  it('reads every always-on effect off the talent\'s own wording', () => {
+    const wording = new Map([...data.gearTalents, ...data.weaponTalents].map((t) => [t.name, t.description]));
+    const statIds = new Set(data.stats.map((st) => st.id));
+    for (const [name, effects] of Object.entries(TALENT_EFFECTS)) {
+      const text = wording.get(name);
+      expect(text, name).toBeTruthy();
+      for (const e of effects) {
+        expect(statIds.has(e.statId), `${name} → ${e.statId}`).toBe(true);
+        expect(text, `${name} says ${e.value.n}%`).toMatch(new RegExp(`${Math.abs(e.value.n)}%`));
+      }
+    }
+  });
+
+  it('counts an always-on gear talent in the totals, and marks it', () => {
+    // No gear talent qualifies today, so lend one an effect for the test.
+    const b = emptyBuild();
+    const item = data.gear.chest.find((i) => i.talent?.mode === 'choice')!;
+    b.gear.chest = { itemId: item.id, ...defaultChoicesFor(item, data, attrs) };
+    b.gear.chest.talent = 'Vigilance';
+    TALENT_EFFECTS.Vigilance = [{ statId: 'weapon-handling', value: { n: 7, percent: true } }];
+    try {
+      const summary = computeBuild(data, b);
+      const handling = summary.stats.find((st) => st.statId === 'weapon-handling');
+      expect(handling?.contributions).toContainEqual({ source: 'Vigilance (talent)', value: 7 });
+      expect(summary.talents.find((t) => t.name === 'Vigilance')?.counted).toBe(true);
+    } finally {
+      delete TALENT_EFFECTS.Vigilance;
+    }
+  });
+
+  it('counts a weapon\'s always-on talent for that weapon only', () => {
+    const b = emptyBuild();
+    const lmg = data.weapons.find((w) => w.talent?.mode === 'fixed' && w.talent.name === 'Perfect Unhinged')!;
+    b.weapons.primary.weaponId = lmg.id;
+    const mine = computeWeapon(data, b, 'primary')!;
+    expect(mine.talent?.counted).toBe(true);
+    expect(mine.stats.find((st) => st.statId === 'stability')?.contributions)
+      .toContainEqual({ source: 'Perfect Unhinged (talent)', value: -25 });
+    const shared = computeBuild(data, b).stats.find((st) => st.statId === 'stability');
+    expect(shared?.contributions.some((c) => c.source.includes('Unhinged')) ?? false).toBe(false);
+  });
+
+  it('leaves a conditional talent out of the totals', () => {
+    const b = emptyBuild();
+    const item = data.gear.chest.find((i) => i.talent?.mode === 'choice')!;
+    b.gear.chest = { itemId: item.id, ...defaultChoicesFor(item, data, attrs) };
+    b.gear.chest.talent = 'Vigilance';
+    const summary = computeBuild(data, b);
+    expect(summary.talents.find((t) => t.name === 'Vigilance')?.counted).toBe(false);
+    expect(summary.stats.flatMap((st) => st.contributions).some((c) => c.source.includes('Vigilance'))).toBe(false);
   });
 });
 

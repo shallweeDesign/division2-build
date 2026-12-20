@@ -10,6 +10,7 @@ import { GEAR_SLOTS, WEAPON_SLOTS } from '../types.ts';
 import type { BuildState, SlotChoice, SlotState } from '../build.ts';
 import { WATCH_STAT_IDS } from '../watch.ts';
 import { MAX_PIECES, STAT_CAPS } from './constants.ts';
+import { TALENT_EFFECTS } from '../../data/talent-effects.ts';
 
 /** Label used for every watch contribution, so the UI can pick them out. */
 export const WATCH_SOURCE = 'SHD';
@@ -54,6 +55,8 @@ export interface ActiveTalent {
   description: string;
   /** The piece or set it came from, for display. */
   source: string;
+  /** Always on, so its stats are in the totals (see `TALENT_EFFECTS`). */
+  counted: boolean;
 }
 
 export interface BuildSummary {
@@ -157,6 +160,28 @@ export function activeSets(data: GameData, items: Partial<Record<GearSlot, GearI
 
 interface Bucket { raw: number; percent: boolean; contributions: Contribution[] }
 
+/** 固定天賦 / Add a talent's always-on stats; a conditional talent adds nothing. */
+function addTalentEffects(map: Map<string, Bucket>, name: string) {
+  for (const e of TALENT_EFFECTS[name] ?? []) add(map, e.statId, `${name} (talent)`, e.value);
+}
+
+/** 裝備天賦 / Talents from the pieces that carry one, then from set bonuses; each once. */
+function gearTalents(build: BuildState, items: Partial<Record<GearSlot, GearItem>>, sets: ActiveSet[]) {
+  const out: { name: string; source: string }[] = [];
+  const seen = new Set<string>();
+  const push = (name: string | null | undefined, source: string) => {
+    if (!name || seen.has(name)) return;
+    seen.add(name);
+    out.push({ name, source });
+  };
+  for (const slot of GEAR_SLOTS) {
+    const item = items[slot];
+    if (item?.talent) push(item.talent.mode === 'fixed' ? item.talent.name : build.gear[slot].talent, item.name);
+  }
+  for (const entry of sets) for (const name of entry.talents) push(name, entry.set.name);
+  return out;
+}
+
 function add(map: Map<string, Bucket>, statId: string, source: string, value: Value | null) {
   if (!statId || !value || !Number.isFinite(value.n) || value.n === 0) return;
   const b = map.get(statId) ?? { raw: 0, percent: value.percent, contributions: [] };
@@ -216,9 +241,10 @@ export function computeWeapon(data: GameData, build: BuildState, slot: WeaponSlo
   });
 
   const talentName = weapon.talent?.mode === 'fixed' ? weapon.talent.name : state.talent;
+  if (talentName) addTalentEffects(buckets, talentName);
   const text = new Map(data.weaponTalents.map((t) => [t.name, t.description]));
   const talent = talentName
-    ? { name: talentName, description: text.get(talentName) ?? '', source: weapon.name }
+    ? { name: talentName, description: text.get(talentName) ?? '', source: weapon.name, counted: talentName in TALENT_EFFECTS }
     : null;
 
   return { weapon, stats: totalled(data, buckets).stats, talent, mods };
@@ -297,6 +323,10 @@ function gearBuckets(data: GameData, build: BuildState) {
     add(buckets, statId, WATCH_SOURCE, { n, percent: true });
   }
 
+  // 4. Gear talents that are always on. A weapon's talent is layered per
+  //    weapon in `computeWeapon`, like the rest of that weapon.
+  for (const tl of gearTalents(build, items, sets)) addTalentEffects(buckets, tl.name);
+
   return { items, sets, buckets, coreCounts, warnings };
 }
 
@@ -314,16 +344,9 @@ export function computeBuild(data: GameData, build: BuildState): BuildSummary {
   const addTalent = (name: string | null | undefined, source: string) => {
     if (!name || seen.has(name)) return;
     seen.add(name);
-    talents.push({ name, description: talentText.get(name) ?? '', source });
+    talents.push({ name, description: talentText.get(name) ?? '', source, counted: name in TALENT_EFFECTS });
   };
-  for (const slot of GEAR_SLOTS) {
-    const item = items[slot];
-    if (!item?.talent) continue;
-    addTalent(item.talent.mode === 'fixed' ? item.talent.name : build.gear[slot].talent, item.name);
-  }
-  for (const entry of sets) {
-    for (const name of entry.talents) addTalent(name, entry.set.name);
-  }
+  for (const tl of gearTalents(build, items, sets)) addTalent(tl.name, tl.source);
   for (const slot of WEAPON_SLOTS) {
     const st = build.weapons?.[slot];
     const w = st?.weaponId ? data.weapons.find((x) => x.id === st.weaponId) : undefined;
