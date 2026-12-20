@@ -11,6 +11,11 @@
 # minutes, on odd minutes away from the busy top of the hour, so a few dropped
 # runs no longer matter. A commit is made only when the file changed, so most
 # runs push nothing.
+#
+# Even that wasn't enough: on 2026-12-20 the last run before 12:00 UTC was at
+# 06:47. So the hub Mac also checks every 15 minutes (`loot-nudge` in the
+# owner's dotfiles) and starts this workflow by hand once the source has
+# today's date but the mirror doesn't.
 name: Loot relay
 
 on:
