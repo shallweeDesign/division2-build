@@ -7,14 +7,16 @@
  * owner's call, 2026-12-20). Each value is read off the talent's own wording
  * in the data set, which the test checks.
  *
+ * Glass Cannon is unconditional too, but "amplified" damage is a multiplier
+ * of its own rather than a stat, so it lives in `TALENT_AMPLIFY` instead.
+ *
  * Left out though unconditional:
- * - Glass Cannon: amplified damage is its own multiplier, not a stat.
  * - Escape Plan: movement speed has no stat to add to.
  * - Autentico: its bonuses are already in the weapon's base stats.
  * - Iron Grip: the data set says "+50% Weapon Handling", but the game's own
  *   wording is a hip-fire and blind-fire recoil penalty cut — a condition.
  *
- * So for now every entry is a weapon talent; gear talents go through the
+ * So for now every entry here is a weapon talent; gear talents go through the
  * same path (`addTalentEffects`) should one qualify.
  */
 import type { Value } from '../model/types.ts';
@@ -37,3 +39,16 @@ export const TALENT_EFFECTS: Record<string, TalentEffect[]> = {
   'Perfect Distance': [p('optimal-range', 25)],
   'Perfect Optimized': [p('weapon-handling', 20)],
 };
+
+/**
+ * 傷害增幅 / Talents that amplify all damage dealt, in percent. Amplified
+ * damage multiplies the finished number, after every additive pool.
+ */
+export const TALENT_AMPLIFY: Record<string, number> = {
+  // "All damage you deal is amplified by 25%. All damage you take is amplified by 50%."
+  'Glass Cannon': 25,
+  'Perfect Glass Cannon': 30,
+};
+
+/** 是否計入 / Whether a talent is in the numbers at all. */
+export const isCounted = (name: string) => name in TALENT_EFFECTS || name in TALENT_AMPLIFY;

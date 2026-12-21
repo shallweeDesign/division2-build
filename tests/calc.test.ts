@@ -12,7 +12,7 @@ import { resolveRecommended } from '../src/model/calc/recommend.ts';
 import { RECOMMENDED } from '../src/data/recommended.ts';
 import { HEADSHOT_CRIT, typeDamageStat, weaponDamage } from '../src/model/calc/damage.ts';
 import { computeSkills, SKILL_SPECIFIC, SKILL_STAT_IDS } from '../src/model/calc/skills.ts';
-import { TALENT_EFFECTS } from '../src/data/talent-effects.ts';
+import { TALENT_AMPLIFY, TALENT_EFFECTS } from '../src/data/talent-effects.ts';
 
 const data: GameData = JSON.parse(readFileSync(new URL('../src/data/generated/game-data.json', import.meta.url), 'utf8'));
 const attrs = attributeIndex(data);
@@ -543,6 +543,26 @@ describe('damage', () => {
     b.weapons.primary.mods = rifle.mods.map(() => null);
     return b;
   }
+
+  it('amplifies every hit by Glass Cannon, as its own multiplier', () => {
+    const wording = new Map(data.gearTalents.map((t) => [t.name, t.description]));
+    for (const [name, n] of Object.entries(TALENT_AMPLIFY)) {
+      expect(wording.get(name), name).toMatch(new RegExp(`deal is amplified by ${n}%`));
+    }
+    const b = bare();
+    b.watch['weapon-damage'] = 10;
+    const chest = data.gear.chest.find((i) => i.talent?.mode === 'choice')!;
+    b.gear.chest = { itemId: chest.id, ...defaultChoicesFor(chest, data, attrs) };
+    const before = of(b).withBuild.numbers.headshotCrit.armor;
+    b.gear.chest.talent = 'Glass Cannon';
+    const totals = computeWeapon(data, b, 'primary')!;
+    expect(totals.amplify).toEqual([{ name: 'Glass Cannon', n: 25 }]);
+    const d = weaponDamage(data, totals.weapon, totals.stats, [25])!;
+    expect(d.parts.amplified).toBeCloseTo(1.25, 5);
+    expect(d.parts.weaponPool).toBeCloseTo(of(b).parts.weaponPool, 5);   // not added to the pool
+    expect(d.withBuild.numbers.headshotCrit.armor).toBeCloseTo(before * 1.25, 3);
+    expect(computeBuild(data, b).talents.find((t) => t.name === 'Glass Cannon')?.counted).toBe(true);
+  });
 
   it('maps a weapon type to its damage stat', () => {
     expect(typeDamageStat('Assault Rifle')).toBe('assault-rifle-damage');

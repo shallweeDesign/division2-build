@@ -9,6 +9,7 @@
  *     × [crit / headshot]
  *     × (1 + damage out of cover)
  *     × (1 + damage to armor  |  damage to health)            ← whichever phase
+ *     × (1 + amplified damage)                                ← always-on talents
  *
  * Two things this deliberately does not do.
  *
@@ -80,6 +81,8 @@ export interface WeaponDamage {
     outOfCover: number;
     toArmor: number;
     toHealth: number;
+    /** Product of every always-on amplification, 1 when there is none. */
+    amplified: number;
   };
   /** False while no stat in the data set carries Total Weapon Damage. */
   twdApplied: boolean;
@@ -88,8 +91,8 @@ export interface WeaponDamage {
 const pct = (stats: StatTotal[], id: string) => (stats.find((s) => s.statId === id)?.value ?? 0) / 100;
 
 function numbers(base: number, pool: number, chc: number, chd: number, hsd: number,
-                 dtooc: number, dta: number, dth: number): DamageNumbers {
-  const core = base * (1 + pool) * (1 + dtooc);
+                 dtooc: number, dta: number, dth: number, amp = 1): DamageNumbers {
+  const core = base * (1 + pool) * (1 + dtooc) * amp;
   const cell = (mult: number): DamageCell => ({
     armor: core * mult * (1 + dta),
     health: core * mult * (1 + dth),
@@ -123,9 +126,10 @@ function dps(weapon: Weapon, perShotHealth: number, chc: number, chd: number): D
  * 一把武器的傷害 / Damage for one weapon, before and after the build.
  *
  * `stats` are that weapon's totals from `computeWeapon` — gear, sets and watch
- * plus the weapon's own cores, attributes and parts.
+ * plus the weapon's own cores, attributes and parts. `amplify` is the percents
+ * from `computeWeapon`'s always-on talents; each multiplies on its own.
  */
-export function weaponDamage(data: GameData, weapon: Weapon, stats: StatTotal[]): WeaponDamage | null {
+export function weaponDamage(data: GameData, weapon: Weapon, stats: StatTotal[], amplify: number[] = []): WeaponDamage | null {
   if (weapon.baseDamage === null) return null;
 
   // Only the pool for this weapon's own type counts: SMG damage on a chest
@@ -138,9 +142,10 @@ export function weaponDamage(data: GameData, weapon: Weapon, stats: StatTotal[])
   const dtooc = pct(stats, 'dtoc');
   const dta = pct(stats, 'damage-to-armor');
   const dth = pct(stats, 'health-damage');
+  const amp = amplify.reduce((m, n) => m * (1 + n / 100), 1);
 
   const baseNums = numbers(weapon.baseDamage, 0, 0, 0, (weapon.headshotDamage?.n ?? 0) / 100, 0, 0, 0);
-  const buildNums = numbers(weapon.baseDamage, pool, chc, chd, hsd, dtooc, dta, dth);
+  const buildNums = numbers(weapon.baseDamage, pool, chc, chd, hsd, dtooc, dta, dth, amp);
 
   void data;
   return {
@@ -152,7 +157,7 @@ export function weaponDamage(data: GameData, weapon: Weapon, stats: StatTotal[])
       numbers: buildNums,
       dps: dps(weapon, buildNums.bodyNonCrit.health, chc, chd),
     },
-    parts: { weaponPool: pool, crit: { chance: chc, damage: chd }, headshot: hsd, outOfCover: dtooc, toArmor: dta, toHealth: dth },
+    parts: { weaponPool: pool, crit: { chance: chc, damage: chd }, headshot: hsd, outOfCover: dtooc, toArmor: dta, toHealth: dth, amplified: amp },
     twdApplied: false,
   };
 }

@@ -62,7 +62,7 @@ export function renderDamagePanel(root: HTMLElement, data: GameData) {
   if (!equipped.includes(active)) active = equipped[0]!;
 
   const totals = computeWeapon(data, build(), active);
-  const dmg = totals && weaponDamage(data, totals.weapon, totals.stats);
+  const dmg = totals && weaponDamage(data, totals.weapon, totals.stats, totals.amplify.map((a) => a.n));
 
   const tabs = el('div', { class: 'dmg-tabs' }, equipped.map((s) =>
     el('button', {
@@ -94,12 +94,16 @@ export function renderDamagePanel(root: HTMLElement, data: GameData) {
   ]);
 
   const w = totals.weapon;
-  // An always-on talent is already in these numbers; say what it added.
+  // Always-on talents are already in these numbers; say what each added.
   const statName = new Map(data.stats.map((s) => [s.id, s.name]));
-  const boosts = totals.talent?.counted
-    ? (TALENT_EFFECTS[totals.talent.name] ?? []).map((e) =>
-        `${tStat(e.statId, statName.get(e.statId) ?? e.statId)} ${e.value.n > 0 ? '+' : ''}${e.value.n}%`)
-    : [];
+  const boosts = new Map<string, string[]>();
+  const boost = (name: string, line: string) => boosts.set(name, [...boosts.get(name) ?? [], line]);
+  if (totals.talent?.counted) {
+    for (const e of TALENT_EFFECTS[totals.talent.name] ?? []) {
+      boost(totals.talent.name, `${tStat(e.statId, statName.get(e.statId) ?? e.statId)} ${e.value.n > 0 ? '+' : ''}${e.value.n}%`);
+    }
+  }
+  for (const a of totals.amplify) boost(a.name, `${t('amplified')} +${a.n}%`);
   root.append(el('section', { class: 'panel damage' }, [
     el('h2', {}, [t('damage')]),
     tabs,
@@ -107,9 +111,8 @@ export function renderDamagePanel(root: HTMLElement, data: GameData) {
       [tWeapon(w.name), w.rpm !== null ? `${w.rpm} RPM` : null,
        w.magSize !== null ? `${t('magazine')} ${w.magSize}` : null].filter(Boolean).join('　'),
     ]),
-    boosts.length
-      ? el('p', { class: 'weapon-talent-boost' }, [`${t('talentBoost')}${tTalent(totals.talent!.name)}：${boosts.join('、')}`])
-      : null,
+    ...[...boosts].map(([name, lines]) =>
+      el('p', { class: 'weapon-talent-boost' }, [`${t('talentBoost')}${tTalent(name)}：${lines.join('、')}`])),
 
     el('h3', {}, [t('dpsOverview')]),
     dpsRow(t('baseOnly'), dmg.base.dps, true),

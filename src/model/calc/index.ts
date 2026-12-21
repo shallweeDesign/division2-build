@@ -10,7 +10,7 @@ import { GEAR_SLOTS, WEAPON_SLOTS } from '../types.ts';
 import type { BuildState, SlotChoice, SlotState } from '../build.ts';
 import { WATCH_STAT_IDS } from '../watch.ts';
 import { MAX_PIECES, STAT_CAPS } from './constants.ts';
-import { TALENT_EFFECTS } from '../../data/talent-effects.ts';
+import { TALENT_AMPLIFY, TALENT_EFFECTS, isCounted } from '../../data/talent-effects.ts';
 
 /** Label used for every watch contribution, so the UI can pick them out. */
 export const WATCH_SOURCE = 'SHD';
@@ -55,7 +55,7 @@ export interface ActiveTalent {
   description: string;
   /** The piece or set it came from, for display. */
   source: string;
-  /** Always on, so its stats are in the totals (see `TALENT_EFFECTS`). */
+  /** Always on, so it is in the numbers (see `TALENT_EFFECTS`, `TALENT_AMPLIFY`). */
   counted: boolean;
 }
 
@@ -206,6 +206,8 @@ export interface WeaponTotals {
   stats: StatTotal[];
   talent: ActiveTalent | null;
   mods: WeaponMod[];
+  /** Always-on damage amplification from talents (see `TALENT_AMPLIFY`). */
+  amplify: { name: string; n: number }[];
 }
 
 /**
@@ -222,7 +224,7 @@ export function computeWeapon(data: GameData, build: BuildState, slot: WeaponSlo
   if (!weapon) return null;
 
   const attrs = attributeIndex(data);
-  const buckets = sharedBuckets(data, build);
+  const { buckets, items, sets } = gearBuckets(data, build);
 
   for (const c of [...state.cores, ...state.minors]) {
     if (!c.attributeId) continue;
@@ -244,20 +246,14 @@ export function computeWeapon(data: GameData, build: BuildState, slot: WeaponSlo
   if (talentName) addTalentEffects(buckets, talentName);
   const text = new Map(data.weaponTalents.map((t) => [t.name, t.description]));
   const talent = talentName
-    ? { name: talentName, description: text.get(talentName) ?? '', source: weapon.name, counted: talentName in TALENT_EFFECTS }
+    ? { name: talentName, description: text.get(talentName) ?? '', source: weapon.name, counted: isCounted(talentName) }
     : null;
 
-  return { weapon, stats: totalled(data, buckets).stats, talent, mods };
-}
+  const amplify = [...gearTalents(build, items, sets).map((tl) => tl.name), talentName]
+    .filter((name): name is string => !!name && name in TALENT_AMPLIFY)
+    .map((name) => ({ name, n: TALENT_AMPLIFY[name]! }));
 
-/**
- * 共用加成 / Everything that applies no matter what you are holding: gear,
- * set bonuses and the SHD watch. A weapon's own parts are layered on top of a
- * copy of this, per weapon, in `computeWeapon`.
- */
-function sharedBuckets(data: GameData, build: BuildState): Map<string, Bucket> {
-  const { buckets } = gearBuckets(data, build);
-  return buckets;
+  return { weapon, stats: totalled(data, buckets).stats, talent, mods, amplify };
 }
 
 /** 套用上限 / Apply the caps and sort, shared by both callers. */
@@ -344,7 +340,7 @@ export function computeBuild(data: GameData, build: BuildState): BuildSummary {
   const addTalent = (name: string | null | undefined, source: string) => {
     if (!name || seen.has(name)) return;
     seen.add(name);
-    talents.push({ name, description: talentText.get(name) ?? '', source, counted: name in TALENT_EFFECTS });
+    talents.push({ name, description: talentText.get(name) ?? '', source, counted: isCounted(name) });
   };
   for (const tl of gearTalents(build, items, sets)) addTalent(tl.name, tl.source);
   for (const slot of WEAPON_SLOTS) {
