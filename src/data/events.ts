@@ -8,8 +8,8 @@
  *
  * Y8S4.1 (Polar Light and the multiplier events after it): English names and
  * wording from Ubisoft's patch notes (2026-12-16); Chinese from a Bahamut
- * forum translation of them (the owner's PDF, 2026-12-21), which says it is a
- * lightly edited machine translation — Ubisoft's zh-TW page is in English, so
+ * forum translation of them (snA=32963, which the owner saved as a PDF on
+ * 2026-12-21). It says it is a lightly edited machine translation — Ubisoft's zh-TW page is in English, so
  * there is no official Chinese yet.
  */
 import type { Bilingual } from './collectibles/types.ts';
@@ -36,7 +36,7 @@ export const SEASONS: Season[] = [
     name: { zh: 'Y8S4.1 極光活動', en: 'Y8S4.1 Polar Light' },
     sources: [
       { label: 'Ubisoft TU Y8S4.1', url: 'https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3uzDeXIWYA8ppeSIcmr0md' },
-      { label: '巴哈姆特 TU30.1 公告翻譯', url: 'https://forum.gamer.com.tw/B.php?bsn=24460' },
+      { label: '巴哈姆特 TU30.1 公告翻譯', url: 'https://forum.gamer.com.tw/C.php?bsn=24460&snA=32963' },
     ],
     events: [
       {

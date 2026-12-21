@@ -1,5 +1,5 @@
 /**
- * 極光活動・冰雪密藏 / Polar Light (2026-12-17 → 2027-01-07): 20 Polarizers
+ * 極光活動・極光冷卻裝置 / Polar Light (2026-12-17 → 2027-01-07): 20 Polarizers
  * in Lower Manhattan to switch off, each worth one item from the event gear
  * cache, back every day at 08:00 UTC. Freeze Followers that turn up after one
  * drop the Polar Keys spent at Haven's event vendor.
@@ -11,8 +11,9 @@
  * Exchange Place; cixgaming's is kept. The directions are our own wording,
  * drawn from both guides and Protoloot's tracker.
  *
- * 冰雪密藏 is how a Taiwanese player's guide video names them (the owner's
- * link, 2026-12-20); no official zh-TW name has been found yet.
+ * 極光冷卻裝置 is the Bahamut translation of the patch notes' name (the
+ * owner's pick, 2026-12-21); Ubisoft's zh-TW notes are in English, so there
+ * is no official Chinese name yet.
  *
  * In-game coordinates run east and north at about a metre a unit, the same
  * scale as shd.gg's Manhattan map, so they become its pixels by a shift alone
@@ -37,7 +38,7 @@ const GAME_TO_PX = { dx: 1290, dy: 1464 };
 
 const polarizer = (n: number, district: string, x: number, y: number, zh: string, en: string): MapPlace => {
   const [lng, lat] = nyLngLat('manhattan', x + GAME_TO_PX.dx, GAME_TO_PX.dy - y);
-  return { id: `polarizer-${n}`, kind: 'polarizer', en: `Polarizer #${n}`, zh: `冰雪密藏 #${n}`, district, lat, lng, precision: 'approx', where: { zh, en } };
+  return { id: `polarizer-${n}`, kind: 'polarizer', en: `Polarizer #${n}`, zh: `極光冷卻裝置 #${n}`, district, lat, lng, precision: 'approx', where: { zh, en } };
 };
 
 export const POLARIZERS: MapPlace[] = [

@@ -1,4 +1,4 @@
-/** 極光冰雪密藏 / The 20 Polarizers: complete, in order, each inside its own district. */
+/** 極光冷卻裝置 / The 20 Polarizers: complete, in order, each inside its own district. */
 import { describe, expect, it } from 'vitest';
 import { POLARIZERS, POLAR_LIGHT } from '../src/data/map/polar-light.ts';
 import { NY_REGIONS } from '../src/data/map/new-york.ts';
