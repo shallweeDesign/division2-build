@@ -9,8 +9,8 @@
  * Y8S4.1 (Polar Light and the multiplier events after it): English names and
  * wording from Ubisoft's patch notes (2026-12-16); Chinese from a Bahamut
  * forum translation of them (snA=32963, which the owner saved as a PDF on
- * 2026-12-21). It says it is a lightly edited machine translation — Ubisoft's zh-TW page is in English, so
- * there is no official Chinese yet.
+ * 2026-12-21). It says it is a lightly edited machine translation;
+ * Ubisoft's zh-TW page is in English, so there is no official Chinese yet.
  */
 import type { Bilingual } from './collectibles/types.ts';
 
