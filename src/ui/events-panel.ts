@@ -49,7 +49,10 @@ export function renderEventsPanel(root: HTMLElement) {
     el('div', { class: 'ev-list' }, s.events.map((e) => eventCard(e, day))),
     el('p', { class: 'bp-source' }, [
       t('bpSource'),
-      el('a', { href: s.source.url, target: '_blank', rel: 'noopener' }, [s.source.label]),
+      ...s.sources.flatMap((src, i) => [
+        i ? ' · ' : '',
+        el('a', { href: src.url, target: '_blank', rel: 'noopener' }, [src.label]),
+      ]),
     ]),
   ]));
 }
