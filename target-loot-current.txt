@@ -1,25 +1,25 @@
 Daily Escalation Target Loot
-Date: 2026-12-21
+Date: 2026-12-22
 Rotation: Weekly Escalation Rotation
 
 Missions:
-- Pathway Park: Aegis
-- Camp White Oak: Eclipse Protocol
-- Grand Washington Hotel: Wyvern Wear
-- Jefferson Trade Center: Belstone Armory
-- Federal Emergency Bunker: Measured Assembly
+- Liberty Island: China Light Industries
+- Potomac Event Center: Mask
+- American History Museum: Douglas & Harding
+- Jefferson Plaza: True Patriot
+- Air & Space Museum: Golan Gear Ltd
 
 Vendor Caches:
-- Weapons: Assault Rifles
-- Gear: Masks
+- Weapons: SMGs
+- Gear: Kneepads
 
 Talent Schematics:
 - Rifle Talent Schematic
 - Backpack Talent Schematic
 
 Attribute Schematics:
-- Advanced Gear Schematic
+- Advanced Weapon Schematic
 - Experimental Group B Schematic
 
-Last updated: 2026-12-21 09:01
+Last updated: 2026-12-22 09:01
 Source: ProtoTrack.gg
