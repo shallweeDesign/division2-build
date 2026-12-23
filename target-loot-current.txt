@@ -1,25 +1,25 @@
 Daily Escalation Target Loot
-Date: 2026-12-22
+Date: 2026-12-23
 Rotation: Weekly Escalation Rotation
 
 Missions:
-- Liberty Island: China Light Industries
-- Potomac Event Center: Mask
-- American History Museum: Douglas & Harding
-- Jefferson Plaza: True Patriot
-- Air & Space Museum: Golan Gear Ltd
+- Liberty Island: Gear Mods
+- Potomac Event Center: Brazos de Arcabuz
+- American History Museum: Aegis
+- Jefferson Plaza: Unit Alloys
+- Air & Space Museum: Sokolov Concern
 
 Vendor Caches:
-- Weapons: SMGs
-- Gear: Kneepads
+- Weapons: Rifles
+- Gear: Chest Pieces
 
 Talent Schematics:
-- Rifle Talent Schematic
-- Backpack Talent Schematic
+- Submachine Gun Talent Schematic
+- Body Armor Talent Schematic
 
 Attribute Schematics:
 - Advanced Weapon Schematic
 - Experimental Group B Schematic
 
-Last updated: 2026-12-22 09:01
+Last updated: 2026-12-23 09:01
 Source: ProtoTrack.gg
