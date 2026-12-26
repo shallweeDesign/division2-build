@@ -1,25 +1,25 @@
 Daily Escalation Target Loot
-Date: 2026-12-25
+Date: 2026-12-26
 Rotation: Weekly Escalation Rotation
 
 Missions:
-- Liberty Island: Concentrated Company
-- Potomac Event Center: Core Strength
-- American History Museum: Uzina Getica
-- Jefferson Plaza: Lengmo
-- Air & Space Museum: Heartbreaker
+- Liberty Island: Airaldi Holdings
+- Potomac Event Center: Badger Tuff
+- American History Museum: Richter & Kaiser GmbH
+- Jefferson Plaza: Gear Mods
+- Air & Space Museum: Core Strength
 
 Vendor Caches:
-- Weapons: Shotguns
-- Gear: Kneepads
+- Weapons: Rifles
+- Gear: Masks
 
 Talent Schematics:
-- Submachine Gun Talent Schematic
+- Rifle Talent Schematic
 - Backpack Talent Schematic
 
 Attribute Schematics:
-- Advanced Gear Schematic
+- Advanced Weapon Schematic
 - Experimental Group A Schematic
 
-Last updated: 2026-12-25 09:01
+Last updated: 2026-12-26 09:00
 Source: ProtoTrack.gg
