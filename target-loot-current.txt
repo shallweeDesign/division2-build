@@ -1,25 +1,25 @@
 Daily Escalation Target Loot
-Date: 2026-12-27
+Date: 2026-12-28
 Rotation: Weekly Escalation Rotation
 
 Missions:
-- Liberty Island: Wyvern Wear
-- Potomac Event Center: Pistol
-- American History Museum: Breaking Point
-- Jefferson Plaza: Lengmo
-- Air & Space Museum: Legatus S.p.A.
+- Liberty Island: Backpack
+- Potomac Event Center: Heartbreaker
+- American History Museum: Mask
+- Jefferson Plaza: Strikers Battlegear
+- Air & Space Museum: Empress International
 
 Vendor Caches:
-- Weapons: LMGs
-- Gear: Masks
+- Weapons: Shotguns
+- Gear: Holsters
 
 Talent Schematics:
 - Rifle Talent Schematic
-- Body Armor Talent Schematic
+- Backpack Talent Schematic
 
 Attribute Schematics:
 - Advanced Gear Schematic
-- Experimental Group B Schematic
+- Experimental Group A Schematic
 
-Last updated: 2026-12-27 09:01
+Last updated: 2026-12-28 09:01
 Source: ProtoTrack.gg
