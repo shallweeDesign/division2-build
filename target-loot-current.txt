@@ -1,25 +1,25 @@
 Daily Escalation Target Loot
-Date: 2026-12-28
+Date: 2026-12-29
 Rotation: Weekly Escalation Rotation
 
 Missions:
-- Liberty Island: Backpack
-- Potomac Event Center: Heartbreaker
-- American History Museum: Mask
-- Jefferson Plaza: Strikers Battlegear
-- Air & Space Museum: Empress International
+- The Pentagon: Mask
+- DARPA Research Labs: Ember Engine
+- District Union Arena: Sokolov Concern
+- Roosevelt Island: Gila Guard
+- Space Administration HQ: Body Armor
 
 Vendor Caches:
-- Weapons: Shotguns
+- Weapons: Assault Rifles
 - Gear: Holsters
 
 Talent Schematics:
-- Rifle Talent Schematic
-- Backpack Talent Schematic
+- Pistol Talent Schematic
+- Body Armor Talent Schematic
 
 Attribute Schematics:
 - Advanced Gear Schematic
-- Experimental Group A Schematic
+- Experimental Group B Schematic
 
-Last updated: 2026-12-28 09:01
+Last updated: 2026-12-29 09:02
 Source: ProtoTrack.gg
