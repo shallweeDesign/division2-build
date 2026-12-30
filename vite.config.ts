@@ -28,6 +28,7 @@ export default defineConfig(({ command }) => ({
         events: fileURLToPath(new URL('events/index.html', import.meta.url)),
         expertise: fileURLToPath(new URL('expertise/index.html', import.meta.url)),
         schematics: fileURLToPath(new URL('schematics/index.html', import.meta.url)),
+        brands: fileURLToPath(new URL('brands/index.html', import.meta.url)),
         mapEdit: fileURLToPath(new URL('map-edit/index.html', import.meta.url)),
       },
     },

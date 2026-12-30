@@ -1204,3 +1204,60 @@ $hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   .xp-row { grid-template-columns: minmax(3rem, 1fr) repeat(3, minmax(0, 4.5rem)); gap: .35rem; }
   .xp-row input { font-size: 16px; }
 }
+
+// 品牌／套裝 / Brands and gear sets: tag filters over one card per set.
+.br { display: grid; gap: 1rem; }
+
+.br-filters { display: grid; gap: .5rem; }
+.br-filter-row { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: .5rem; align-items: baseline; }
+.br-filter-label { font-size: .78rem; letter-spacing: .06em; color: $muted; }
+.br-chips { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.br-chip {
+  font: inherit; font-size: .85rem; color: $text; background: $panel; cursor: pointer;
+  border: 1px solid $line; border-left: 3px solid var(--cat, #{$line}); border-radius: 3px; padding: .2rem .6rem;
+  small { margin-left: .35rem; color: $muted; font-variant-numeric: tabular-nums; }
+  &:hover { border-color: $accent; border-left-color: var(--cat, #{$accent}); }
+  &.is-on { color: $bg; background: $accent; border-color: $accent; font-weight: 600; small { color: inherit; } }
+  &.is-empty { opacity: .4; }
+}
+.br-clear { font-size: .8rem; }
+.br-count { margin: 0; color: $muted; font-size: .85rem; }
+
+.br-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; }
+.br-card {
+  background: $panel; border: 1px solid $line; border-top: 3px solid var(--cat); border-radius: 3px;
+  padding: .7rem .9rem; display: grid; gap: .5rem;
+}
+.br-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; width: 100%;
+  font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; cursor: pointer;
+  &:hover .br-more, &:focus-visible .br-more { color: $accent; }
+}
+.br-name {
+  strong { display: block; font-size: 1.05rem; }
+  small { display: block; color: $muted; font-size: .76rem; }
+}
+.br-more { flex: none; font-size: .78rem; color: $muted; }
+.br-meta { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+
+.br-tiers { list-style: none; margin: 0; padding: 0; }
+.br-tier {
+  display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .5rem; padding: .3rem 0;
+  & + .br-tier { border-top: 1px dashed $line; }
+}
+.br-pieces { font-size: .78rem; color: $muted; }
+.br-line {
+  font-size: .88rem; padding-left: .4rem; border-left: 2px solid var(--cat);
+  & + .br-line { margin-top: .15rem; }
+  .br-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+  &.is-lit { background: rgba($accent, .16); color: #fff; }
+  &.is-talent { border-left-color: $gearset; color: $gearset; font-weight: 600; }
+}
+
+.br-named { display: flex; flex-wrap: wrap; gap: .25rem .5rem; font-size: .8rem; padding-top: .4rem; border-top: 1px solid $line; }
+.br-named-label { color: $muted; }
+.br-named-item { color: $skill; small { margin-left: .2rem; color: $muted; } }
+
+@media (max-width: 480px) {
+  .br-filter-row { grid-template-columns: 1fr; gap: .25rem; }
+}
