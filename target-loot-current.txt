@@ -1,25 +1,25 @@
 Daily Escalation Target Loot
-Date: 2026-12-29
+Date: 2026-12-30
 Rotation: Weekly Escalation Rotation
 
 Missions:
-- The Pentagon: Mask
-- DARPA Research Labs: Ember Engine
-- District Union Arena: Sokolov Concern
-- Roosevelt Island: Gila Guard
-- Space Administration HQ: Body Armor
+- The Pentagon: Douglas & Harding
+- DARPA Research Labs: Royal Works
+- District Union Arena: Hotshot
+- Roosevelt Island: Brazos de Arcabuz
+- Space Administration HQ: Palisade Steelworks
 
 Vendor Caches:
-- Weapons: Assault Rifles
-- Gear: Holsters
+- Weapons: Pistols
+- Gear: Masks
 
 Talent Schematics:
-- Pistol Talent Schematic
+- Rifle Talent Schematic
 - Body Armor Talent Schematic
 
 Attribute Schematics:
-- Advanced Gear Schematic
+- Advanced Weapon Schematic
 - Experimental Group B Schematic
 
-Last updated: 2026-12-29 09:02
+Last updated: 2026-12-30 09:01
 Source: ProtoTrack.gg
