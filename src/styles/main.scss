@@ -47,6 +47,18 @@ body {
   }
 }
 
+// 子分頁 / Sub-tabs for the pages one top-level tab groups.
+.subtabs {
+  display: flex; gap: .35rem; padding-top: .6rem; overflow-x: auto; scrollbar-width: none;
+
+  .subtab {
+    color: $muted; text-decoration: none; padding: .25rem .7rem; white-space: nowrap; font-size: .9rem;
+    border: 1px solid $line; border-radius: 3px;
+    &:hover { color: $text; border-color: $muted; }
+    &.active { color: $accent; border-color: $accent; }
+  }
+}
+
 @media (max-width: 600px) {
   .app-header { flex-wrap: wrap; }
   // Five tabs outgrow a phone; scroll them rather than break a label in two.

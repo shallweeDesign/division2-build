@@ -140,6 +140,7 @@ export const UI = {
   navExpertise: { 'zh-tw': '專精升級', en: 'Expertise' },
   navSchematics: { 'zh-tw': '原型設計圖', en: 'Schematics' },
   navBrands: { 'zh-tw': '品牌/套裝', en: 'Brands' },
+  navGear: { 'zh-tw': '裝備', en: 'Gear' },
   xpBanner: {
     'zh-tw': '材料數量整理自玩家製作的表格，非官方資料。',
     en: 'Material counts are compiled from a player-made table, not official data.',
