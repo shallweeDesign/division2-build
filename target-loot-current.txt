@@ -1,25 +1,25 @@
 Daily Escalation Target Loot
-Date: 2027-01-01
+Date: 2027-01-02
 Rotation: Weekly Escalation Rotation
 
 Missions:
-- The Pentagon: Hana-U Corporation
-- DARPA Research Labs: Brazos de Arcabuz
-- District Union Arena: Ongoing Directive
-- Roosevelt Island: Aces & Eights
-- Space Administration HQ: Gear Mods
+- The Pentagon: Gear Mods
+- DARPA Research Labs: Palisade Steelworks
+- District Union Arena: Badger Tuff
+- Roosevelt Island: Wyvern Wear
+- Space Administration HQ: Rifle
 
 Vendor Caches:
-- Weapons: Assault Rifles
-- Gear: Chest Pieces
+- Weapons: Rifles
+- Gear: Backpacks
 
 Talent Schematics:
-- Rifle Talent Schematic
+- General Weapon Talent Schematic
 - Body Armor Talent Schematic
 
 Attribute Schematics:
-- Advanced Gear Schematic
+- Advanced Weapon Schematic
 - Experimental Group A Schematic
 
-Last updated: 2027-01-01 09:00
+Last updated: 2027-01-02 09:01
 Source: ProtoTrack.gg
